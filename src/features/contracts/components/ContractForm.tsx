@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { DateField } from '@/shared/components/ui/DateField'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { Select } from '@/shared/components/ui/select'
 import { Label } from '@/shared/components/ui/label'
@@ -247,7 +248,17 @@ export function ContractForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t('fields.date')} error={errors.signedAt?.message}>
-                <Input type="date" dir="ltr" {...register('signedAt')} />
+                <Controller
+                  control={control}
+                  name="signedAt"
+                  render={({ field }) => (
+                    <DateField
+                      value={field.value}
+                      onChange={field.onChange}
+                      invalid={Boolean(errors.signedAt)}
+                    />
+                  )}
+                />
               </Field>
 
               <Field label={t('fields.type')} error={errors.type?.message}>

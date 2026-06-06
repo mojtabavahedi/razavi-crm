@@ -13,7 +13,13 @@
     "leadDeletions": "Deletion monitor",
     "reports": "Reports",
     "users": "Users",
+    "education": "Training",
     "openMenu": "Open menu"
+  },
+  "date": {
+    "today": "Today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "actions": {
     "add": "Add",

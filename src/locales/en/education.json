@@ -1,0 +1,50 @@
+{
+  "title": "Training",
+  "description": "A step-by-step guide to the system, tailored to your role.",
+  "guideForRole": "Guide for your role: {{role}}",
+  "stepsTitle": "Steps",
+  "roleTitle": {
+    "agent": "Advisor",
+    "senior": "Senior advisor",
+    "admin": "System manager"
+  },
+  "intro": {
+    "agent": "As an advisor you only see the customers and property files assigned to you. The path below walks you from registering a customer to closing a contract.",
+    "senior": "As a senior advisor, in addition to an advisor's tasks, you manage a team of advisors and approve their contracts.",
+    "admin": "As the system manager you have full access to every section and all data, including settings, approvals and agency-wide reports."
+  },
+  "steps": {
+    "agent": [
+      "Sign in with your email and password; your role is \"Advisor\" and only your own data is shown.",
+      "In \"Properties\", review the files assigned to you and their details.",
+      "In \"Customers\", register a new customer and fully record their requirement (sale or rent).",
+      "In the \"Pipeline\", move the customer card stage by stage: contact → visit → negotiate → contract. On mobile, press and hold a card to drag it, and scroll horizontally to see all columns.",
+      "To register a contract, drag the card into the \"Contract\" column and complete the form; both parties' national IDs, amounts and notes are required.",
+      "Once filed, the contract is sent as a draft to your senior advisor for approval; track its status under \"Approvals\".",
+      "To change a contract, open an \"Edit request\" ticket so your supervisor can review it.",
+      "A lead can only be deleted with a recorded reason, and it stays traceable under \"Deletion monitor\"."
+    ],
+    "senior": [
+      "Sign in with your email and password; your role is \"Senior advisor\" and you see your own and your team's data.",
+      "You have all of an advisor's steps; additionally you can filter the \"Pipeline\" by role to separate advisors from senior advisors.",
+      "In \"Approvals\", review the contracts filed by your team and approve them or reject them with a reason.",
+      "You can edit your team's contracts directly; your own personal contract still goes to the system manager for final approval.",
+      "In \"Users\", add or deactivate advisors on your team; role and ownership are applied automatically.",
+      "Assigning property files to advisors and monitoring your team's lead deletions are your responsibility."
+    ],
+    "admin": [
+      "Sign in with your email and password; your role is \"System manager\" with full access to every section.",
+      "In \"Properties\", manage all files and assign them to advisors (individually or to everyone).",
+      "In \"Contracts\" you can register contracts directly, set the status, commission rate and advisor share, and export the PDF.",
+      "In \"Approvals\", final approval of contracts filed by advisors and senior advisors is yours.",
+      "In \"Reports\", review revenue, commission and advisor performance across any date range and export CSV.",
+      "In \"Users\", manage all users and roles and review their activity log.",
+      "In \"Deletion monitor\", oversee lead deletions across the whole agency."
+    ]
+  },
+  "pdf": {
+    "download": "Download PDF guide",
+    "docTitle": "System user guide",
+    "stepLabel": "Step"
+  }
+}

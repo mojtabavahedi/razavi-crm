@@ -13,6 +13,7 @@ import faReports from '@/locales/fa/reports.json'
 import faUsers from '@/locales/fa/users.json'
 import faApprovals from '@/locales/fa/approvals.json'
 import faLeadDeletions from '@/locales/fa/leadDeletions.json'
+import faEducation from '@/locales/fa/education.json'
 
 import enCommon from '@/locales/en/common.json'
 import enAuth from '@/locales/en/auth.json'
@@ -25,6 +26,7 @@ import enReports from '@/locales/en/reports.json'
 import enUsers from '@/locales/en/users.json'
 import enApprovals from '@/locales/en/approvals.json'
 import enLeadDeletions from '@/locales/en/leadDeletions.json'
+import enEducation from '@/locales/en/education.json'
 
 export const SUPPORTED_LANGUAGES = ['fa', 'en'] as const
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number]
@@ -42,6 +44,7 @@ export const NAMESPACES = [
   'users',
   'approvals',
   'leadDeletions',
+  'education',
 ] as const
 
 const resources = {
@@ -57,6 +60,7 @@ const resources = {
     users: faUsers,
     approvals: faApprovals,
     leadDeletions: faLeadDeletions,
+    education: faEducation,
   },
   en: {
     common: enCommon,
@@ -70,6 +74,7 @@ const resources = {
     users: enUsers,
     approvals: enApprovals,
     leadDeletions: enLeadDeletions,
+    education: enEducation,
   },
 } as const
 

@@ -15,11 +15,27 @@ import { formatPrice } from '@/shared/utils/formatters'
 import { computeCommission } from '../utils/commission'
 import type { Contract } from '../types/contract.types'
 
-/** Percent label for a 0–1 fraction in the active locale (digits + sign). */
-function formatPercent(fraction: number, lang: string): string {
-  const pct = Number((fraction * 100).toFixed(2))
+/** Percent label for a 0–1 fraction in the active locale (digits + sign).
+ *  Guards against missing/NaN rates so the PDF never fails to render. */
+function formatPercent(fraction: number | undefined, lang: string): string {
+  const safe = Number.isFinite(fraction) ? (fraction as number) : 0
+  const pct = Number((safe * 100).toFixed(2))
   const num = new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US').format(pct)
   return lang === 'fa' ? `${num}٪` : `${num}%`
+}
+
+/** Format a contract date in the active calendar, tolerating an invalid or
+ *  missing value (returns the raw string rather than throwing — `Intl` throws
+ *  RangeError on an invalid date, which previously broke the PDF export for
+ *  some contracts). */
+function formatContractDate(value: string, rtl: boolean): string {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return value ?? ''
+  return new Intl.DateTimeFormat(rtl ? 'fa-IR' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(parsed)
 }
 
 // Persian-capable font so the official PDF shapes RTL text correctly. Registered
@@ -108,11 +124,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f5f9',
     padding: 4,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
+  // Data rows are reversed (value column on the start side, label column on the
+  // end side) per the requested swap of the PDF's left/right columns.
+  row: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    marginBottom: 3,
+  },
   label: { color: '#6b7280' },
   value: { fontWeight: 'bold' },
   totalRow: {
-    flexDirection: 'row',
+    flexDirection: 'row-reverse',
     justifyContent: 'space-between',
     marginTop: 4,
     paddingTop: 4,
@@ -144,12 +166,8 @@ function ContractDocument({
   const commission = computeCommission(contract)
   const align = labels.rtl ? ('right' as const) : ('left' as const)
   const money = (n: number) =>
-    `${formatPrice(n, labels.rtl ? 'fa' : 'en')} ${labels.toman}`
-  const date = new Intl.DateTimeFormat(labels.rtl ? 'fa-IR' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date(contract.signedAt))
+    `${formatPrice(Number.isFinite(n) ? n : 0, labels.rtl ? 'fa' : 'en')} ${labels.toman}`
+  const date = formatContractDate(contract.signedAt, labels.rtl)
 
   const party = (title: string, p: Contract['seller']) => (
     <View style={styles.section}>

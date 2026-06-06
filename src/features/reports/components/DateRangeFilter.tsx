@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/shared/components/ui/card'
-import { Input } from '@/shared/components/ui/input'
+import { DateField } from '@/shared/components/ui/DateField'
 import { Label } from '@/shared/components/ui/label'
 import type { ReportRange } from '../types/report.types'
 
@@ -18,22 +18,18 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
       <CardContent className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>{t('range.from')}</Label>
-          <Input
-            type="date"
-            dir="ltr"
+          <DateField
             value={value.from}
             max={value.to}
-            onChange={(e) => onChange({ ...value, from: e.target.value })}
+            onChange={(from) => onChange({ ...value, from })}
           />
         </div>
         <div className="space-y-1.5">
           <Label>{t('range.to')}</Label>
-          <Input
-            type="date"
-            dir="ltr"
+          <DateField
             value={value.to}
             min={value.from}
-            onChange={(e) => onChange({ ...value, to: e.target.value })}
+            onChange={(to) => onChange({ ...value, to })}
           />
         </div>
       </CardContent>

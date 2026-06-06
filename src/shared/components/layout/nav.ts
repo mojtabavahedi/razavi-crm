@@ -8,6 +8,7 @@ import {
   BarChart3,
   UserCog,
   Trash2,
+  GraduationCap,
   type LucideIcon,
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
@@ -39,4 +40,6 @@ export const NAV_ITEMS: NavItem[] = [
   },
   { to: '/reports', labelKey: 'nav.reports', icon: BarChart3, minRole: ROLE.ADMIN },
   { to: '/users', labelKey: 'nav.users', icon: UserCog, minRole: ROLE.SENIOR },
+  // Visible to every role; the page renders the guide for the viewer's role.
+  { to: '/education', labelKey: 'nav.education', icon: GraduationCap },
 ]

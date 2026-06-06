@@ -11,6 +11,7 @@ import type reports from '@/locales/fa/reports.json'
 import type users from '@/locales/fa/users.json'
 import type approvals from '@/locales/fa/approvals.json'
 import type leadDeletions from '@/locales/fa/leadDeletions.json'
+import type education from '@/locales/fa/education.json'
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -27,6 +28,7 @@ declare module 'i18next' {
       users: typeof users
       approvals: typeof approvals
       leadDeletions: typeof leadDeletions
+      education: typeof education
     }
   }
 }

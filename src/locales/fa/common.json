@@ -13,7 +13,13 @@
     "leadDeletions": "نظارت بر حذف‌ها",
     "reports": "گزارش‌ها",
     "users": "کاربران",
+    "education": "آموزش",
     "openMenu": "باز کردن منو"
+  },
+  "date": {
+    "today": "امروز",
+    "prevMonth": "ماه قبل",
+    "nextMonth": "ماه بعد"
   },
   "actions": {
     "add": "افزودن",

@@ -4,7 +4,8 @@ import { Loader2 } from 'lucide-react'
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -98,8 +99,14 @@ export default function PipelinePage() {
   // handler knows the move was confirmed and must not be reverted.
   const contractCreatedRef = useRef(false)
 
+  // Mouse drags start after an 8px move; touch drags require a short press-and-
+  // hold (delay) so that a horizontal swipe scrolls the board on mobile instead
+  // of grabbing a card. This keeps the funnel horizontally scrollable on phones.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
   )
 
   const customers = useMemo(() => {

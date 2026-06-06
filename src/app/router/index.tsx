@@ -17,6 +17,7 @@ const Approvals = lazy(() => import('@/features/approvals'))
 const LeadDeletions = lazy(() => import('@/features/leadDeletions'))
 const Reports = lazy(() => import('@/features/reports'))
 const Users = lazy(() => import('@/features/users'))
+const Education = lazy(() => import('@/features/education'))
 const Forbidden = lazy(() => import('@/features/errors/ForbiddenPage'))
 const NotFound = lazy(() => import('@/features/errors/NotFoundPage'))
 
@@ -39,6 +40,8 @@ export const router = createBrowserRouter([
           // Visible to every advisor; the page scopes the data to the viewer
           // (a plain agent sees only their own removed leads).
           { path: 'lead-deletions', element: <LeadDeletions /> },
+          // Per-role training guide, available to everyone.
+          { path: 'education', element: <Education /> },
           {
             element: <RoleRoute minRole={ROLE.ADMIN} />,
             children: [{ path: 'reports', element: <Reports /> }],
