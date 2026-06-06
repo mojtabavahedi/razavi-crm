@@ -1,0 +1,368 @@
+import { useMemo, useState } from 'react'
+import { useForm, Controller } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useTranslation } from 'react-i18next'
+import { Loader2 } from 'lucide-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog'
+import { Input } from '@/shared/components/ui/input'
+import { Textarea } from '@/shared/components/ui/textarea'
+import { Select } from '@/shared/components/ui/select'
+import { Label } from '@/shared/components/ui/label'
+import { Button } from '@/shared/components/ui/button'
+import {
+  CUSTOMER_SOURCE,
+  PIPELINE_STAGE,
+  PIPELINE_STAGES,
+  PROPERTY_TYPE,
+  TRANSACTION_TYPE,
+} from '@/types/enums'
+import { formatPriceUnit } from '@/shared/utils/formatters'
+import { toLatinDigits } from '@/shared/utils/persian'
+import {
+  createCustomerSchema,
+  type CustomerFormValues,
+  type CustomerPayload,
+} from '../schemas/customer.schema'
+import { useCustomerMutation } from '../hooks/useCustomerMutation'
+import { useScopedAgents } from '../hooks/useCustomers'
+import type { Customer } from '../types/customer.types'
+
+interface CustomerFormProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** When provided, the form edits this customer; otherwise it creates. */
+  customer?: Customer
+}
+
+/** Comma/، separated regions. Keeps the raw text in local state so a space can
+ *  be typed mid- or end-of-word (a multi-word district like «احمد آباد»); only
+ *  the stored array is split/trimmed, not the visible text. */
+function RegionsInput({
+  value,
+  onChange,
+}: {
+  value: string[]
+  onChange: (next: string[]) => void
+}) {
+  const [text, setText] = useState(() => value.join('، '))
+  return (
+    <Input
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        onChange(
+          e.target.value
+            .split(/[،,]/)
+            .map((s) => s.trim())
+            .filter(Boolean),
+        )
+      }}
+    />
+  )
+}
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string
+  error?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      {children}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+export function CustomerForm({
+  open,
+  onOpenChange,
+  customer,
+}: CustomerFormProps) {
+  const { t, i18n } = useTranslation(['customers', 'properties', 'common'])
+  const { t: tCommon } = useTranslation('common')
+  const { create, update } = useCustomerMutation()
+  const { data: agents = [] } = useScopedAgents()
+  const isEdit = Boolean(customer)
+
+  const schema = useMemo(() => createCustomerSchema(tCommon), [tCommon])
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    formState: { errors },
+  } = useForm<CustomerFormValues, unknown, CustomerPayload>({
+    resolver: zodResolver(schema),
+    defaultValues: customer
+      ? {
+          fullName: customer.fullName,
+          phone: customer.phone,
+          email: customer.email ?? '',
+          source: customer.source,
+          stage: customer.stage,
+          assignedAgentId: customer.assignedAgentId,
+          requirement: {
+            transactionType: customer.requirement.transactionType,
+            propertyType: customer.requirement.propertyType,
+            regions: customer.requirement.regions,
+            minRooms: customer.requirement.minRooms,
+            minArea: customer.requirement.minArea,
+            maxArea: customer.requirement.maxArea,
+            budgetMin: customer.requirement.budgetMin,
+            budgetMax: customer.requirement.budgetMax,
+            note: customer.requirement.note,
+          },
+        }
+      : {
+          stage: PIPELINE_STAGE.CONTACT,
+          requirement: { regions: [] },
+        },
+  })
+
+  const amountHint = (raw: unknown): string => {
+    const n = Number(raw)
+    return Number.isFinite(n) && n > 0 ? formatPriceUnit(n, i18n.language) : ''
+  }
+
+  /** Register options for an optional number input: a blank value becomes
+   *  `undefined` (not 0) so unset bounds don't skew Smart Matching or display. */
+  const numberField = {
+    setValueAs: (v: unknown) =>
+      v === '' || v == null ? undefined : Number(toLatinDigits(String(v))),
+  }
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      if (isEdit && customer) {
+        await update.mutateAsync({ id: customer.id, payload: values })
+      } else {
+        await create.mutateAsync(values)
+      }
+      onOpenChange(false)
+    } catch {
+      // Error toast is raised by the mutation; keep the dialog open to retry.
+    }
+  })
+
+  const pending = create.isPending || update.isPending
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {isEdit ? t('form.editTitle') : t('form.createTitle')}
+          </DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+          <section className="space-y-4">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              {t('form.basicSection')}
+            </h3>
+
+            <Field label={t('fields.fullName')} error={errors.fullName?.message}>
+              <Input {...register('fullName')} />
+            </Field>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label={t('fields.phone')} error={errors.phone?.message}>
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  className="text-start"
+                  {...register('phone', {
+                    setValueAs: (v) => toLatinDigits(String(v ?? '')).trim(),
+                  })}
+                />
+              </Field>
+
+              <Field label={t('fields.email')} error={errors.email?.message}>
+                <Input type="email" dir="ltr" className="text-start" {...register('email')} />
+              </Field>
+
+              <Field label={t('fields.source')} error={errors.source?.message}>
+                <Select {...register('source')}>
+                  <option value="">—</option>
+                  {Object.values(CUSTOMER_SOURCE).map((s) => (
+                    <option key={s} value={s}>
+                      {t(`sources.${s}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label={t('fields.stage')} error={errors.stage?.message}>
+                <Select {...register('stage')}>
+                  {PIPELINE_STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      {t(`stages.${s}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field
+                label={t('fields.agent')}
+                error={errors.assignedAgentId?.message}
+              >
+                <Select {...register('assignedAgentId')}>
+                  <option value="">—</option>
+                  {agents.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              {t('form.requirementSection')}
+            </h3>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label={t('fields.transactionType')}>
+                <Select {...register('requirement.transactionType')}>
+                  <option value="">{t('profile.anyType')}</option>
+                  {Object.values(TRANSACTION_TYPE).map((tr) => (
+                    <option key={tr} value={tr}>
+                      {t(`transactionType.${tr}`, { ns: 'properties' })}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label={t('fields.propertyType')}>
+                <Select {...register('requirement.propertyType')}>
+                  <option value="">{t('profile.anyType')}</option>
+                  {Object.values(PROPERTY_TYPE).map((tp) => (
+                    <option key={tp} value={tp}>
+                      {t(`types.${tp}`, { ns: 'properties' })}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+
+            <Field label={t('fields.regions')}>
+              <Controller
+                control={control}
+                name="requirement.regions"
+                render={({ field }) => (
+                  <RegionsInput
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('form.regionsHint')}
+              </p>
+            </Field>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field
+                label={t('fields.minRooms')}
+                error={errors.requirement?.minRooms?.message}
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('requirement.minRooms', numberField)}
+                />
+              </Field>
+              <Field
+                label={t('fields.minArea')}
+                error={errors.requirement?.minArea?.message}
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('requirement.minArea', numberField)}
+                />
+              </Field>
+              <Field
+                label={t('fields.maxArea')}
+                error={errors.requirement?.maxArea?.message}
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('requirement.maxArea', numberField)}
+                />
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label={t('fields.budgetMin')}
+                error={errors.requirement?.budgetMin?.message}
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('requirement.budgetMin', numberField)}
+                />
+                {amountHint(watch('requirement.budgetMin')) && (
+                  <p className="text-xs text-muted-foreground">
+                    {amountHint(watch('requirement.budgetMin'))}
+                  </p>
+                )}
+              </Field>
+              <Field
+                label={t('fields.budgetMax')}
+                error={errors.requirement?.budgetMax?.message}
+              >
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('requirement.budgetMax', numberField)}
+                />
+                {amountHint(watch('requirement.budgetMax')) && (
+                  <p className="text-xs text-muted-foreground">
+                    {amountHint(watch('requirement.budgetMax'))}
+                  </p>
+                )}
+              </Field>
+            </div>
+
+            <Field label={t('fields.note')}>
+              <Textarea {...register('requirement.note')} />
+            </Field>
+          </section>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {t('actions.cancel', { ns: 'common' })}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isEdit ? t('form.submitEdit') : t('form.submitCreate')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

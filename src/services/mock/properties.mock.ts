@@ -1,0 +1,182 @@
+import {
+  DOCUMENT_STATUS,
+  LISTING_STATUS,
+  PROPERTY_TYPE,
+  TRANSACTION_TYPE,
+} from '@/types/enums'
+import type { Property } from '@/features/properties/types/property.types'
+
+/** Seed listings around Mashhad districts. Held in a module-level array so
+ *  create/update/remove behave statefully during a dev session. */
+export const mockProperties: Property[] = [
+  {
+    id: 'p-1001',
+    code: 'RZ-1001',
+    agentId: 'a-1',
+    imageUrl:
+      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80',
+    title: 'آپارتمان ۱۲۰ متری احمدآباد',
+    description: 'سه خوابه، فول امکانات، نورگیر عالی',
+    price: 8_500_000_000,
+    area: 120,
+    rooms: 3,
+    propertyType: PROPERTY_TYPE.APARTMENT,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    // Sold via the signed contract k-4001 (kept in sync with قراردادها).
+    status: LISTING_STATUS.SOLD,
+    region: 'احمدآباد',
+    address: 'مشهد، احمدآباد، خیابان عارف',
+    location: { lat: 36.301, lng: 59.59 },
+    createdAt: '2026-05-20T08:00:00Z',
+  },
+  {
+    id: 'p-1002',
+    code: 'RZ-1002',
+    agentId: 'a-3',
+    imageUrl:
+      'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80',
+    title: 'ویلا دوبلکس وکیل‌آباد',
+    description: 'باغ‌ویلا با استخر، ۴۵۰ متر زمین',
+    price: 32_000_000_000,
+    area: 320,
+    rooms: 4,
+    propertyType: PROPERTY_TYPE.VILLA,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    status: LISTING_STATUS.ACTIVE,
+    region: 'وکیل‌آباد',
+    address: 'مشهد، بلوار وکیل‌آباد، نبش لادن',
+    location: { lat: 36.314, lng: 59.487 },
+    createdAt: '2026-05-22T10:30:00Z',
+  },
+  {
+    id: 'p-1003',
+    code: 'RZ-1003',
+    agentId: 'a-2',
+    imageUrl:
+      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&q=80',
+    title: 'مغازه تجاری بلوار سجاد',
+    price: 15_000_000_000,
+    area: 45,
+    rooms: 0,
+    propertyType: PROPERTY_TYPE.COMMERCIAL,
+    documentStatus: DOCUMENT_STATUS.BOOKLET,
+    transactionType: TRANSACTION_TYPE.SALE,
+    // Sold via the signed contract k-4002 (kept in sync with قراردادها).
+    status: LISTING_STATUS.SOLD,
+    region: 'سجاد',
+    address: 'مشهد، بلوار سجاد، نبش سجاد ۱',
+    location: { lat: 36.318, lng: 59.535 },
+    createdAt: '2026-05-25T09:15:00Z',
+  },
+  {
+    id: 'p-1004',
+    code: 'RZ-1004',
+    agentId: 'a-4',
+    imageUrl:
+      'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=600&q=80',
+    title: 'دفتر کار اداری هاشمیه',
+    price: 6_200_000_000,
+    area: 85,
+    rooms: 2,
+    propertyType: PROPERTY_TYPE.OFFICE,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    status: LISTING_STATUS.ACTIVE,
+    region: 'هاشمیه',
+    address: 'مشهد، هاشمیه ۱۰',
+    location: { lat: 36.327, lng: 59.51 },
+    createdAt: '2026-05-26T14:00:00Z',
+  },
+  {
+    id: 'p-1005',
+    code: 'RZ-1005',
+    agentId: 'a-1',
+    imageUrl:
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80',
+    title: 'آپارتمان ۹۰ متری قاسم‌آباد',
+    price: 4_100_000_000,
+    area: 90,
+    rooms: 2,
+    propertyType: PROPERTY_TYPE.APARTMENT,
+    documentStatus: DOCUMENT_STATUS.LEGAL,
+    transactionType: TRANSACTION_TYPE.SALE,
+    status: LISTING_STATUS.ACTIVE,
+    region: 'قاسم‌آباد',
+    address: 'مشهد، قاسم‌آباد، بلوار اندیشه',
+    location: { lat: 36.353, lng: 59.49 },
+    createdAt: '2026-05-28T11:45:00Z',
+  },
+  {
+    id: 'p-1006',
+    code: 'RZ-1006',
+    agentId: 'a-3',
+    imageUrl:
+      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80',
+    title: 'زمین ۲۰۰ متری مسکونی طرقبه',
+    price: 9_800_000_000,
+    area: 200,
+    rooms: 0,
+    propertyType: PROPERTY_TYPE.LAND,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    // Reserved while the draft contract k-4005 awaits approval (in sync with
+    // قراردادها — becomes فروخته‌شده once the deal is signed).
+    status: LISTING_STATUS.RESERVED,
+    region: 'طرقبه',
+    address: 'طرقبه، جاده شاندیز',
+    location: { lat: 36.31, lng: 59.41 },
+    createdAt: '2026-05-29T08:20:00Z',
+  },
+  {
+    id: 'p-1007',
+    code: 'RZ-1007',
+    agentId: 'a-2',
+    imageUrl:
+      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600&q=80',
+    title: 'آپارتمان ۱۵۰ متری بلوار فردوسی',
+    description: 'ویو ابدی، لابی مجلل',
+    price: 14_500_000_000,
+    area: 150,
+    rooms: 3,
+    propertyType: PROPERTY_TYPE.APARTMENT,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    // Reserved while the draft contract k-4004 awaits approval (in sync with
+    // قراردادها — becomes فروخته‌شده once the deal is signed).
+    status: LISTING_STATUS.RESERVED,
+    region: 'فردوسی',
+    address: 'مشهد، بلوار فردوسی، فردوسی ۲۰',
+    location: { lat: 36.323, lng: 59.553 },
+    createdAt: '2026-04-30T13:10:00Z',
+  },
+  {
+    id: 'p-1008',
+    code: 'RZ-1008',
+    agentId: 'a-1',
+    imageUrl:
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80',
+    title: 'رهن و اجاره آپارتمان احمدآباد',
+    deposit: 500_000_000,
+    rent: 25_000_000,
+    area: 110,
+    rooms: 2,
+    propertyType: PROPERTY_TYPE.APARTMENT,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.RENT,
+    // Let via the signed rent contract k-4003 (kept in sync with قراردادها).
+    status: LISTING_STATUS.SOLD,
+    region: 'احمدآباد',
+    address: 'مشهد، احمدآباد، خیابان پاستور',
+    location: { lat: 36.299, lng: 59.585 },
+    createdAt: '2026-06-01T09:00:00Z',
+  },
+]
+
+/** Approximate nearby points of interest, keyed loosely by region for the map. */
+export const mockNearbyPlaces: { name: string; location: { lat: number; lng: number } }[] = [
+  { name: 'حرم مطهر رضوی', location: { lat: 36.288, lng: 59.616 } },
+  { name: 'پارک ملت', location: { lat: 36.316, lng: 59.524 } },
+  { name: 'مرکز خرید الماس شرق', location: { lat: 36.357, lng: 59.482 } },
+]

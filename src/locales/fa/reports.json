@@ -1,0 +1,36 @@
+{
+  "title": "گزارش‌های مدیریتی",
+  "subtitle": "شاخص‌های کلیدی، عملکرد مشاوران و پورسانت آماده تسویه",
+  "export": "خروجی",
+  "kpi": {
+    "activeFiles": "فایل‌های فعال",
+    "signedContracts": "قراردادهای منعقدشده",
+    "revenue": "درآمد آژانس",
+    "pendingCommission": "پورسانت آماده تسویه"
+  },
+  "range": {
+    "from": "از تاریخ",
+    "to": "تا تاریخ",
+    "month": "ماه"
+  },
+  "charts": {
+    "revenueTitle": "روند درآمد ماهانه",
+    "performanceTitle": "عملکرد مشاوران"
+  },
+  "table": {
+    "agent": "مشاور",
+    "contracts": "تعداد قرارداد",
+    "volume": "ارزش معاملات",
+    "commission": "کمیسیون آژانس",
+    "agentShare": "سهم مشاور",
+    "ownShare": "سهم از فروش مستقیم",
+    "overrideShare": "سهم سرپرستی",
+    "total": "مجموع پورسانت",
+    "seniorTag": "ارشد"
+  },
+  "settlement": {
+    "title": "پورسانت آماده تسویه",
+    "totalContracts": "مجموع تعداد قراردادها",
+    "total": "جمع کل قابل تسویه"
+  }
+}

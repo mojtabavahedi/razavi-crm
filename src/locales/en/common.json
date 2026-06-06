@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "Razavi Estates",
+    "shortName": "Razavi CRM"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "properties": "Properties",
+    "customers": "Customers",
+    "pipeline": "Pipeline",
+    "contracts": "Contracts",
+    "approvals": "Approvals",
+    "leadDeletions": "Deletion monitor",
+    "reports": "Reports",
+    "users": "Users",
+    "openMenu": "Open menu"
+  },
+  "actions": {
+    "add": "Add",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "search": "Search",
+    "filter": "Filter",
+    "close": "Close",
+    "back": "Back",
+    "logout": "Log out"
+  },
+  "states": {
+    "loading": "Loading...",
+    "empty": "No items found",
+    "error": "Something went wrong"
+  },
+  "language": {
+    "label": "Language",
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "user": {
+    "menu": "Account",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "confirm": {
+    "title": "Are you sure?",
+    "description": "This action cannot be undone."
+  },
+  "validation": {
+    "required": "This field is required",
+    "minLength": "At least {{count}} characters",
+    "positive": "Must be a positive number",
+    "number": "Please enter a valid number",
+    "phone": "Enter a valid mobile number",
+    "nationalId": "National ID must be a valid 10-digit code",
+    "email": "Enter a valid email",
+    "rangeOrder": "\"From\" must not be greater than \"To\""
+  }
+}

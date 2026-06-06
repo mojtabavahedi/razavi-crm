@@ -1,0 +1,58 @@
+{
+  "title": "User Management",
+  "addUser": "Add User",
+  "count": "{{count}} users",
+  "roles": {
+    "admin": "Administrator",
+    "manager": "Manager",
+    "senior": "Senior Agent",
+    "agent": "Agent",
+    "viewer": "Viewer"
+  },
+  "statuses": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "fields": {
+    "fullName": "Full Name",
+    "email": "Email",
+    "phone": "Mobile",
+    "role": "Role",
+    "status": "Status"
+  },
+  "table": {
+    "user": "User",
+    "lastActive": "Last Active"
+  },
+  "actions": {
+    "activate": "Activate",
+    "deactivate": "Deactivate"
+  },
+  "filters": {
+    "search": "Search by name or email...",
+    "allRoles": "All roles",
+    "allStatuses": "All statuses",
+    "reset": "Clear filters"
+  },
+  "form": {
+    "createTitle": "New User",
+    "editTitle": "Edit User",
+    "submitCreate": "Create User",
+    "submitEdit": "Save Changes",
+    "error": "Failed to save the user",
+    "created": "User created successfully",
+    "updated": "User updated",
+    "statusChanged": "User status changed"
+  },
+  "activity": {
+    "title": "Activity Log",
+    "empty": "No activity recorded",
+    "actions": {
+      "login": "Signed in",
+      "create": "Created a record",
+      "update": "Updated a record",
+      "delete": "Deleted a record",
+      "contract": "Created a contract"
+    }
+  }
+}

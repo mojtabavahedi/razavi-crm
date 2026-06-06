@@ -1,0 +1,94 @@
+{
+  "title": "Property Bank",
+  "addProperty": "Add Property",
+  "editProperty": "Edit Property",
+  "count": "{{count}} properties",
+  "fields": {
+    "title": "Listing Title",
+    "code": "Property Code",
+    "type": "Property Type",
+    "price": "Price (Toman)",
+    "deposit": "Deposit (Toman)",
+    "rent": "Rent (Toman)",
+    "area": "Area (sqm)",
+    "rooms": "Rooms",
+    "address": "Address",
+    "region": "Region",
+    "documentStatus": "Document Type",
+    "transactionType": "Transaction",
+    "status": "Status",
+    "description": "Description",
+    "image": "Listing photo",
+    "location": "Map Location"
+  },
+  "types": {
+    "apartment": "Apartment",
+    "villa": "Villa",
+    "land": "Land",
+    "commercial": "Commercial",
+    "office": "Office"
+  },
+  "documentStatus": {
+    "single_page": "Single-page deed",
+    "booklet": "Booklet deed",
+    "legal": "Agreement-based"
+  },
+  "transactionType": {
+    "sale": "Sale",
+    "rent": "Rent"
+  },
+  "status": {
+    "active": "Active",
+    "reserved": "Reserved",
+    "sold": "Sold",
+    "archived": "Archived"
+  },
+  "filters": {
+    "title": "Filters",
+    "search": "Search by title or code...",
+    "priceRange": "Price range",
+    "saleRentRange": "Sale & rent amount",
+    "depositRange": "Deposit range",
+    "rentRange": "Rent range",
+    "areaRange": "Area range",
+    "min": "From",
+    "max": "To",
+    "allTypes": "All types",
+    "allDocuments": "All documents",
+    "allRegions": "All regions",
+    "allTransactions": "Sale & rent",
+    "reset": "Clear filters"
+  },
+  "form": {
+    "createTitle": "New Property",
+    "editTitle": "Edit Property",
+    "mapHint": "Click on the map to set the property location. The address is filled in automatically.",
+    "uploadImage": "Upload photo",
+    "removeImage": "Remove photo",
+    "resolvingAddress": "Looking up the address from the map...",
+    "nearby": "Nearby places",
+    "submitCreate": "Create",
+    "submitEdit": "Save changes",
+    "created": "Property created successfully",
+    "updated": "Changes saved",
+    "deleted": "Property deleted",
+    "error": "Could not save. Please try again."
+  },
+  "assign": {
+    "title": "Allocate file",
+    "advisor": "Advisors",
+    "allOption": "All advisors",
+    "allAdvisors": "All advisors",
+    "submit": "Allocate",
+    "done": "File allocated successfully",
+    "ownerLabel": "Advisor: {{name}}",
+    "unassigned": "Unassigned"
+  },
+  "display": {
+    "deposit": "Deposit",
+    "rent": "Rent",
+    "areaUnit": "m²"
+  },
+  "rooms_one": "{{count}} room",
+  "rooms_other": "{{count}} rooms"
+}

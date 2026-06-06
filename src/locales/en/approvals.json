@@ -1,0 +1,49 @@
+{
+  "title": "Contract Approvals",
+  "subtitle": "Deals that reached the contract stage and await senior advisor and system manager approval",
+  "empty": "Nothing to approve",
+  "needsYou": "Needs your action",
+  "nav": "Approvals",
+  "fields": {
+    "agent": "Advisor",
+    "senior": "Senior advisor",
+    "status": "Status",
+    "date": "Date"
+  },
+  "status": {
+    "pending_senior": "Awaiting senior approval",
+    "pending_admin": "Awaiting manager approval",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "table": {
+    "customer": "Customer"
+  },
+  "deal": {
+    "title": "Deal details",
+    "budget": "Budget",
+    "history": "Approval history"
+  },
+  "actions": {
+    "review": "Review",
+    "approve": "Approve",
+    "reject": "Reject",
+    "created": "Submitted",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "reject": {
+    "reasonLabel": "Rejection reason",
+    "reasonPlaceholder": "Explain why the contract is rejected so the team is informed...",
+    "confirm": "Reject contract",
+    "required": "A rejection reason is required"
+  },
+  "filters": {
+    "allStatuses": "All statuses"
+  },
+  "toast": {
+    "approved": "Contract approved",
+    "rejected": "Contract rejected",
+    "error": "The operation failed"
+  }
+}

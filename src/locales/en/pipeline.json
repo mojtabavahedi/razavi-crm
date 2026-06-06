@@ -1,0 +1,19 @@
+{
+  "title": "Pipeline",
+  "description": "Drag a customer card to move it between stages",
+  "stages": {
+    "contact": "Initial contact",
+    "visit": "Visit",
+    "negotiate": "Negotiation",
+    "contract": "Contract"
+  },
+  "filterByAdvisor": "Filter by advisor",
+  "allAdvisors": "All advisors",
+  "emptyColumn": "Nothing in this stage",
+  "viewProfile": "View profile",
+  "confirmContract": {
+    "title": "Move to the contract stage",
+    "description": "Are you sure you want to move this customer to the contract column? After this move the card can no longer be deleted or dragged back to an earlier stage.",
+    "confirm": "Yes, move it"
+  }
+}

@@ -1,0 +1,13 @@
+// Re-export shadcn/ui primitives from a single entry point.
+export * from './button'
+export * from './avatar'
+export * from './dropdown-menu'
+export * from './alert-dialog'
+export * from './dialog'
+export * from './input'
+export * from './textarea'
+export * from './label'
+export * from './select'
+export * from './badge'
+export * from './card'
+export * from './toast'

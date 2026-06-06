@@ -1,0 +1,89 @@
+{
+  "title": "Contracts",
+  "addContract": "Add Contract",
+  "count": "{{count}} contracts",
+  "toman": "Toman",
+  "summary": {
+    "totalAmount": "Total deal volume",
+    "totalCommission": "Total commission"
+  },
+  "fields": {
+    "number": "Contract Number",
+    "type": "Type",
+    "status": "Status",
+    "property": "Property",
+    "fileNumber": "Property File No.",
+    "agent": "Advisor",
+    "amount": "Deal Amount",
+    "date": "Date",
+    "price": "Price",
+    "deposit": "Deposit",
+    "rent": "Monthly Rent",
+    "commission": "Commission",
+    "commissionRate": "Commission rate per side (%)",
+    "agentShare": "Advisor share (%)",
+    "note": "Notes"
+  },
+  "status": {
+    "draft": "Draft",
+    "signed": "Signed",
+    "cancelled": "Cancelled",
+    "archived": "Archived"
+  },
+  "parties": {
+    "seller": "Seller / Lessor",
+    "buyer": "Buyer / Tenant",
+    "name": "Full Name",
+    "nationalId": "National ID",
+    "phone": "Phone"
+  },
+  "form": {
+    "createTitle": "New Contract",
+    "editTitle": "Edit Contract",
+    "basicSection": "Contract Details",
+    "financialSection": "Financials & Commission",
+    "propertySearch": "Search property by name or code...",
+    "propertyEmpty": "No property found",
+    "submitCreate": "Create Contract",
+    "submitEdit": "Save Changes",
+    "error": "Failed to save the contract",
+    "created": "Contract created successfully",
+    "updated": "Contract updated",
+    "deleted": "Contract deleted"
+  },
+  "commission": {
+    "title": "Commission Calculation",
+    "sellerShare": "Seller / Lessor share",
+    "buyerShare": "Buyer / Tenant share",
+    "subtotal": "Agency commission subtotal",
+    "vat": "VAT",
+    "total": "Total payable",
+    "agentShare": "Advisor share",
+    "perSideHint": "Commission percentage from each party"
+  },
+  "filters": {
+    "search": "Search by number, property or parties...",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "allAgents": "All advisors",
+    "reset": "Clear filters"
+  },
+  "pdf": {
+    "export": "Export PDF",
+    "docTitle": "Official Property Transaction Contract",
+    "signatures": "Signatures",
+    "sellerSign": "Seller / Lessor signature",
+    "buyerSign": "Buyer / Tenant signature",
+    "agentSign": "Agency stamp & signature"
+  },
+  "editRequest": {
+    "title": "Contract edit request",
+    "details": "Request details",
+    "placeholder": "Describe the change you need in detail...",
+    "submit": "Send request",
+    "sent": "Edit request sent",
+    "resolve": "Resolve",
+    "resolved": "Request closed",
+    "incomingTitle": "Incoming edit requests"
+  }
+}

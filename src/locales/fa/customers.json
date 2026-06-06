@@ -1,0 +1,124 @@
+{
+  "title": "مشتریان",
+  "addCustomer": "افزودن مشتری",
+  "count": "{{count}} مشتری",
+  "fields": {
+    "fullName": "نام و نام خانوادگی",
+    "phone": "تلفن همراه",
+    "email": "ایمیل",
+    "source": "منبع آشنایی",
+    "stage": "مرحله",
+    "agent": "مشاور",
+    "transactionType": "نوع معامله",
+    "propertyType": "نوع ملک",
+    "regions": "مناطق مورد نظر",
+    "minRooms": "حداقل تعداد اتاق",
+    "minArea": "حداقل متراژ",
+    "maxArea": "حداکثر متراژ",
+    "budgetMin": "حداقل بودجه",
+    "budgetMax": "حداکثر بودجه",
+    "note": "توضیحات"
+  },
+  "sources": {
+    "referral": "معرفی",
+    "website": "وب‌سایت",
+    "campaign": "تبلیغات",
+    "walk_in": "مراجعه حضوری",
+    "social": "شبکه‌های اجتماعی"
+  },
+  "stages": {
+    "contact": "تماس اولیه",
+    "visit": "بازدید",
+    "negotiate": "مذاکره",
+    "contract": "قرارداد"
+  },
+  "interactionTypes": {
+    "call": "تماس",
+    "visit": "بازدید",
+    "note": "یادداشت",
+    "meeting": "جلسه"
+  },
+  "filters": {
+    "search": "جستجو بر اساس نام، تلفن یا ایمیل...",
+    "allStages": "همه مراحل",
+    "allSources": "همه منابع",
+    "allAgents": "همه مشاوران",
+    "reset": "حذف فیلترها"
+  },
+  "table": {
+    "customer": "مشتری",
+    "contact": "اطلاعات تماس",
+    "requirement": "نیاز",
+    "agent": "مشاور",
+    "stage": "مرحله",
+    "lastContact": "آخرین تماس"
+  },
+  "form": {
+    "createTitle": "مشتری جدید",
+    "editTitle": "ویرایش مشتری",
+    "basicSection": "اطلاعات مشتری",
+    "requirementSection": "نیاز مشتری",
+    "regionsHint": "مناطق را با ویرگول جدا کنید",
+    "submitCreate": "ثبت مشتری",
+    "submitEdit": "ذخیره تغییرات",
+    "created": "مشتری با موفقیت ثبت شد",
+    "updated": "تغییرات ذخیره شد",
+    "deleted": "مشتری حذف شد",
+    "error": "ذخیره ناموفق بود. دوباره تلاش کنید."
+  },
+  "profile": {
+    "back": "بازگشت به مشتریان",
+    "edit": "ویرایش",
+    "createContract": "ثبت قرارداد",
+    "details": "مشخصات",
+    "contactInfo": "اطلاعات تماس",
+    "requirementInfo": "نیاز مشتری",
+    "assignedAgent": "مشاور مسئول",
+    "source": "منبع آشنایی",
+    "createdAt": "تاریخ ثبت",
+    "lastContact": "آخرین تماس",
+    "noLastContact": "بدون تماس",
+    "anyType": "بدون ترجیح",
+    "anyRegion": "همه مناطق",
+    "budgetRange": "بازه بودجه",
+    "areaRange": "بازه متراژ",
+    "minRooms": "حداقل {{count}} اتاق",
+    "tabs": {
+      "interactions": "تاریخچه تعاملات",
+      "sms": "آرشیو پیامک",
+      "matches": "فایل‌های پیشنهادی"
+    }
+  },
+  "interactions": {
+    "log": "ثبت تماس / بازدید",
+    "logged": "تعامل ثبت شد",
+    "formTitle": "ثبت تعامل جدید",
+    "typeLabel": "نوع تعامل",
+    "bodyLabel": "شرح",
+    "bodyPlaceholder": "خلاصه گفتگو یا بازدید...",
+    "propertyLabel": "ملک مرتبط (اختیاری)",
+    "noProperty": "بدون ملک",
+    "submit": "ثبت",
+    "empty": "هنوز تعاملی ثبت نشده است",
+    "relatedProperty": "ملک: {{title}}"
+  },
+  "sms": {
+    "inbound": "دریافتی",
+    "outbound": "ارسالی",
+    "empty": "پیامکی در آرشیو نیست"
+  },
+  "match": {
+    "title": "فایل‌های پیشنهادی",
+    "hint": "بر اساس نیاز ثبت‌شده مشتری",
+    "score": "{{score}}٪ تطابق",
+    "empty": "فایلی متناسب با نیاز این مشتری یافت نشد",
+    "reasons": {
+      "transactionType": "نوع معامله",
+      "propertyType": "نوع ملک",
+      "region": "منطقه",
+      "budget": "بودجه",
+      "area": "متراژ",
+      "rooms": "تعداد اتاق"
+    }
+  }
+}

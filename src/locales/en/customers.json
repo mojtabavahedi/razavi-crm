@@ -1,0 +1,124 @@
+{
+  "title": "Customers",
+  "addCustomer": "Add Customer",
+  "count": "{{count}} customers",
+  "fields": {
+    "fullName": "Full Name",
+    "phone": "Mobile Phone",
+    "email": "Email",
+    "source": "Lead Source",
+    "stage": "Stage",
+    "agent": "Advisor",
+    "transactionType": "Transaction",
+    "propertyType": "Property Type",
+    "regions": "Preferred Districts",
+    "minRooms": "Min. Rooms",
+    "minArea": "Min. Area",
+    "maxArea": "Max. Area",
+    "budgetMin": "Min. Budget",
+    "budgetMax": "Max. Budget",
+    "note": "Notes"
+  },
+  "sources": {
+    "referral": "Referral",
+    "website": "Website",
+    "campaign": "Campaign",
+    "walk_in": "Walk-in",
+    "social": "Social media"
+  },
+  "stages": {
+    "contact": "Initial contact",
+    "visit": "Visit",
+    "negotiate": "Negotiation",
+    "contract": "Contract"
+  },
+  "interactionTypes": {
+    "call": "Call",
+    "visit": "Visit",
+    "note": "Note",
+    "meeting": "Meeting"
+  },
+  "filters": {
+    "search": "Search by name, phone or email...",
+    "allStages": "All stages",
+    "allSources": "All sources",
+    "allAgents": "All advisors",
+    "reset": "Clear filters"
+  },
+  "table": {
+    "customer": "Customer",
+    "contact": "Contact",
+    "requirement": "Requirement",
+    "agent": "Advisor",
+    "stage": "Stage",
+    "lastContact": "Last contact"
+  },
+  "form": {
+    "createTitle": "New Customer",
+    "editTitle": "Edit Customer",
+    "basicSection": "Customer details",
+    "requirementSection": "Requirement",
+    "regionsHint": "Separate districts with commas",
+    "submitCreate": "Create",
+    "submitEdit": "Save changes",
+    "created": "Customer created successfully",
+    "updated": "Changes saved",
+    "deleted": "Customer deleted",
+    "error": "Could not save. Please try again."
+  },
+  "profile": {
+    "back": "Back to customers",
+    "edit": "Edit",
+    "createContract": "Create contract",
+    "details": "Details",
+    "contactInfo": "Contact info",
+    "requirementInfo": "Requirement",
+    "assignedAgent": "Assigned advisor",
+    "source": "Lead source",
+    "createdAt": "Created",
+    "lastContact": "Last contact",
+    "noLastContact": "No contact yet",
+    "anyType": "No preference",
+    "anyRegion": "Any district",
+    "budgetRange": "Budget range",
+    "areaRange": "Area range",
+    "minRooms": "Min. {{count}} rooms",
+    "tabs": {
+      "interactions": "Interaction history",
+      "sms": "SMS archive",
+      "matches": "Suggested listings"
+    }
+  },
+  "interactions": {
+    "log": "Log call / visit",
+    "logged": "Interaction logged",
+    "formTitle": "Log new interaction",
+    "typeLabel": "Interaction type",
+    "bodyLabel": "Details",
+    "bodyPlaceholder": "Summary of the call or visit...",
+    "propertyLabel": "Related property (optional)",
+    "noProperty": "No property",
+    "submit": "Log",
+    "empty": "No interactions logged yet",
+    "relatedProperty": "Property: {{title}}"
+  },
+  "sms": {
+    "inbound": "Received",
+    "outbound": "Sent",
+    "empty": "No archived messages"
+  },
+  "match": {
+    "title": "Suggested listings",
+    "hint": "Based on the customer's recorded requirement",
+    "score": "{{score}}% match",
+    "empty": "No listings match this customer's requirement",
+    "reasons": {
+      "transactionType": "Transaction",
+      "propertyType": "Property type",
+      "region": "District",
+      "budget": "Budget",
+      "area": "Area",
+      "rooms": "Rooms"
+    }
+  }
+}

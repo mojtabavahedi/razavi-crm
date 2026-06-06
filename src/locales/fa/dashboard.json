@@ -1,0 +1,58 @@
+{
+  "title": "داشبورد",
+  "welcome": "خوش آمدید، {{name}}",
+  "stats": {
+    "activeProperties": "املاک فعال",
+    "openLeads": "سرنخ‌های باز",
+    "todayVisits": "بازدیدهای امروز",
+    "monthlyContracts": "قراردادهای ماه"
+  },
+  "salesFunnel": {
+    "title": "قیف فروش",
+    "subtitle": "عملکرد چهارمرحله‌ای این ماه",
+    "stages": {
+      "leads": "سرنخ‌ها",
+      "visits": "بازدیدها",
+      "offers": "پیشنهادها",
+      "deals": "معاملات"
+    }
+  },
+  "reminders": {
+    "title": "پیگیری‌های امروز",
+    "empty": "پیگیری‌ای برای امروز ثبت نشده",
+    "lastContact": "آخرین تماس: {{date}}",
+    "noContact": "بدون تماس",
+    "actions": {
+      "contact": "تماس و معرفی فایل",
+      "visit": "هماهنگی و پیگیری بازدید",
+      "negotiate": "پیگیری مذاکره و پیشنهاد قیمت",
+      "contract": "تکمیل و عقد قرارداد"
+    },
+    "priority": {
+      "high": "فوری",
+      "medium": "متوسط",
+      "low": "عادی"
+    }
+  },
+  "progress": {
+    "title": "روند ماه جاری",
+    "files": "فایل‌ها",
+    "contracts": "قراردادها"
+  },
+  "team": {
+    "title": "وضعیت فایل‌های تیم",
+    "subtitle": "نمای مشاور ارشد",
+    "agent": "مشاور",
+    "activeFiles": "فایل فعال",
+    "deals": "معامله",
+    "conversion": "نرخ تبدیل"
+  },
+  "manager": {
+    "title": "شاخص‌های کل دفتر",
+    "subtitle": "نمای مدیر",
+    "totalRevenue": "درآمد کل (تومان)",
+    "totalDeals": "کل معاملات",
+    "activeAgents": "مشاوران فعال",
+    "avgDealSize": "میانگین ارزش معامله"
+  }
+}

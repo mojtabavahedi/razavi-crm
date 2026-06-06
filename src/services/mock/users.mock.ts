@@ -1,0 +1,108 @@
+import { ACTIVITY_ACTION, ROLE, USER_STATUS } from '@/types/enums'
+import type {
+  ActivityLogEntry,
+  ManagedUser,
+} from '@/features/users/types/user.types'
+
+/** Seed users. Module-level so create/update/deactivate persist across a dev
+ *  session (same approach as the other mocks). Org chart: نگار حسینی (a-3,
+ *  senior) manages سارا/مهدی/علی (a-1/a-2/a-4). */
+export const mockUsers: ManagedUser[] = [
+  {
+    id: 'u-1',
+    fullName: 'علی رضوی',
+    email: 'admin@razavi.local',
+    phone: '09120000001',
+    role: ROLE.ADMIN,
+    status: USER_STATUS.ACTIVE,
+    createdAt: '2026-01-10T08:00:00Z',
+    lastActiveAt: '2026-06-03T07:30:00Z',
+  },
+  {
+    id: 'a-3',
+    fullName: 'نگار حسینی',
+    email: 'negar@razavi.local',
+    phone: '09120000003',
+    role: ROLE.SENIOR,
+    status: USER_STATUS.ACTIVE,
+    createdAt: '2026-02-15T08:00:00Z',
+    lastActiveAt: '2026-06-01T11:45:00Z',
+  },
+  {
+    id: 'a-1',
+    fullName: 'سارا کریمی',
+    email: 'sara@razavi.local',
+    phone: '09120000004',
+    role: ROLE.AGENT,
+    status: USER_STATUS.ACTIVE,
+    managerId: 'a-3',
+    createdAt: '2026-03-05T08:00:00Z',
+    lastActiveAt: '2026-06-03T06:50:00Z',
+  },
+  {
+    id: 'a-2',
+    fullName: 'مهدی عباسی',
+    email: 'mehdi@razavi.local',
+    phone: '09120000005',
+    role: ROLE.AGENT,
+    status: USER_STATUS.INACTIVE,
+    managerId: 'a-3',
+    createdAt: '2026-03-20T08:00:00Z',
+    lastActiveAt: '2026-05-12T09:00:00Z',
+  },
+  {
+    id: 'a-4',
+    fullName: 'علی موسوی',
+    email: 'mousavi@razavi.local',
+    phone: '09120000006',
+    role: ROLE.AGENT,
+    status: USER_STATUS.ACTIVE,
+    managerId: 'a-3',
+    createdAt: '2026-03-25T08:00:00Z',
+    lastActiveAt: '2026-06-02T10:20:00Z',
+  },
+]
+
+/** Activity log entries keyed by user id. */
+export const mockActivity: ActivityLogEntry[] = [
+  {
+    id: 'l-1',
+    userId: 'a-1',
+    action: ACTIVITY_ACTION.LOGIN,
+    createdAt: '2026-06-03T06:50:00Z',
+  },
+  {
+    id: 'l-2',
+    userId: 'a-1',
+    action: ACTIVITY_ACTION.CONTRACT,
+    target: '۱۴۰۵-۰۰۱',
+    createdAt: '2026-05-28T10:05:00Z',
+  },
+  {
+    id: 'l-3',
+    userId: 'a-1',
+    action: ACTIVITY_ACTION.UPDATE,
+    target: 'محمد رضایی',
+    createdAt: '2026-05-30T12:01:00Z',
+  },
+  {
+    id: 'l-4',
+    userId: 'a-2',
+    action: ACTIVITY_ACTION.CONTRACT,
+    target: '۱۴۰۵-۰۰۲',
+    createdAt: '2026-05-30T12:35:00Z',
+  },
+  {
+    id: 'l-5',
+    userId: 'u-2',
+    action: ACTIVITY_ACTION.LOGIN,
+    createdAt: '2026-06-02T15:10:00Z',
+  },
+  {
+    id: 'l-6',
+    userId: 'a-3',
+    action: ACTIVITY_ACTION.CREATE,
+    target: 'آپارتمان ۱۵۰ متری بلوار فردوسی',
+    createdAt: '2026-06-02T14:55:00Z',
+  },
+]

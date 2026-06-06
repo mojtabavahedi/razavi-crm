@@ -1,0 +1,58 @@
+{
+  "title": "Dashboard",
+  "welcome": "Welcome, {{name}}",
+  "stats": {
+    "activeProperties": "Active Properties",
+    "openLeads": "Open Leads",
+    "todayVisits": "Today's Visits",
+    "monthlyContracts": "Contracts This Month"
+  },
+  "salesFunnel": {
+    "title": "Sales Funnel",
+    "subtitle": "Four-stage performance this month",
+    "stages": {
+      "leads": "Leads",
+      "visits": "Visits",
+      "offers": "Offers",
+      "deals": "Deals"
+    }
+  },
+  "reminders": {
+    "title": "Today's Follow-ups",
+    "empty": "No follow-ups scheduled for today",
+    "lastContact": "Last contact: {{date}}",
+    "noContact": "No contact yet",
+    "actions": {
+      "contact": "Call & introduce listings",
+      "visit": "Arrange & follow up visit",
+      "negotiate": "Follow up negotiation & offer",
+      "contract": "Finalize & sign contract"
+    },
+    "priority": {
+      "high": "Urgent",
+      "medium": "Medium",
+      "low": "Low"
+    }
+  },
+  "progress": {
+    "title": "This Month's Progress",
+    "files": "Listings",
+    "contracts": "Contracts"
+  },
+  "team": {
+    "title": "Team Pipeline",
+    "subtitle": "Senior agent view",
+    "agent": "Agent",
+    "activeFiles": "Active files",
+    "deals": "Deals",
+    "conversion": "Conversion"
+  },
+  "manager": {
+    "title": "Office KPIs",
+    "subtitle": "Manager view",
+    "totalRevenue": "Total Revenue (Toman)",
+    "totalDeals": "Total Deals",
+    "activeAgents": "Active Agents",
+    "avgDealSize": "Avg. Deal Size"
+  }
+}

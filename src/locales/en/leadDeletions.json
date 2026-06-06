@@ -1,0 +1,28 @@
+{
+  "title": "Lead deletion monitor",
+  "subtitle": "Leads removed from the initial-contact, visit and negotiation stages, with the reason for removal",
+  "empty": "No leads have been deleted",
+  "delete": {
+    "title": "Delete lead",
+    "confirm": "Are you sure you want to delete \"{{name}}\"?",
+    "reasonLabel": "Reason for deletion",
+    "reasonPlaceholder": "Write why this lead is being removed...",
+    "reasonRequired": "A deletion reason is required",
+    "submit": "Delete"
+  },
+  "filters": {
+    "allStages": "All stages"
+  },
+  "table": {
+    "customer": "Customer",
+    "agent": "Advisor",
+    "stage": "Stage",
+    "reason": "Reason",
+    "deletedBy": "Deleted by",
+    "date": "Date"
+  },
+  "toast": {
+    "deleted": "Lead removed and the reason recorded",
+    "error": "Deletion failed"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "title": "بانک املاک",
+  "addProperty": "افزودن ملک",
+  "editProperty": "ویرایش ملک",
+  "count": "{{count}} ملک",
+  "fields": {
+    "title": "عنوان فایل",
+    "code": "کد ملک",
+    "type": "نوع ملک",
+    "price": "قیمت (تومان)",
+    "deposit": "مبلغ رهن (تومان)",
+    "rent": "مبلغ اجاره (تومان)",
+    "area": "متراژ (متر مربع)",
+    "rooms": "تعداد اتاق",
+    "address": "آدرس",
+    "region": "منطقه",
+    "documentStatus": "نوع سند",
+    "transactionType": "نوع معامله",
+    "status": "وضعیت",
+    "description": "توضیحات",
+    "image": "تصویر فایل",
+    "location": "موقعیت روی نقشه"
+  },
+  "types": {
+    "apartment": "آپارتمان",
+    "villa": "ویلا",
+    "land": "زمین",
+    "commercial": "تجاری",
+    "office": "اداری"
+  },
+  "documentStatus": {
+    "single_page": "تک‌برگ",
+    "booklet": "منگوله‌دار",
+    "legal": "قولنامه‌ای"
+  },
+  "transactionType": {
+    "sale": "فروش",
+    "rent": "رهن و اجاره"
+  },
+  "status": {
+    "active": "فعال",
+    "reserved": "رزرو",
+    "sold": "فروخته‌شده",
+    "archived": "بایگانی"
+  },
+  "filters": {
+    "title": "فیلترها",
+    "search": "جستجو در عنوان یا کد...",
+    "priceRange": "محدوده قیمت",
+    "saleRentRange": "مبلغ فروش و اجاره",
+    "depositRange": "محدوده رهن",
+    "rentRange": "محدوده اجاره",
+    "areaRange": "محدوده متراژ",
+    "min": "از",
+    "max": "تا",
+    "allTypes": "همه انواع",
+    "allDocuments": "همه اسناد",
+    "allRegions": "همه مناطق",
+    "allTransactions": "فروش و رهن/اجاره",
+    "reset": "حذف فیلترها"
+  },
+  "form": {
+    "createTitle": "ثبت ملک جدید",
+    "editTitle": "ویرایش ملک",
+    "mapHint": "روی نقشه کلیک کنید تا موقعیت ملک ثبت شود. آدرس به‌صورت خودکار تکمیل می‌شود.",
+    "uploadImage": "بارگذاری تصویر",
+    "removeImage": "حذف تصویر",
+    "resolvingAddress": "در حال یافتن آدرس از روی نقشه...",
+    "nearby": "مراکز اطراف",
+    "submitCreate": "ثبت ملک",
+    "submitEdit": "ذخیره تغییرات",
+    "created": "ملک با موفقیت ثبت شد",
+    "updated": "تغییرات ذخیره شد",
+    "deleted": "ملک حذف شد",
+    "error": "خطا در ثبت اطلاعات؛ لطفاً دوباره تلاش کنید"
+  },
+  "assign": {
+    "title": "تخصیص فایل",
+    "advisor": "مشاوران",
+    "allOption": "همه مشاوران",
+    "allAdvisors": "همه مشاوران",
+    "submit": "تخصیص",
+    "done": "فایل با موفقیت تخصیص داده شد",
+    "ownerLabel": "مشاور: {{name}}",
+    "unassigned": "تخصیص‌نیافته"
+  },
+  "display": {
+    "deposit": "رهن",
+    "rent": "اجاره",
+    "areaUnit": "متر مربع"
+  },
+  "rooms_one": "{{count}} اتاق",
+  "rooms_other": "{{count}} اتاق"
+}

@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "املاک رضوی",
+    "shortName": "CRM رضوی"
+  },
+  "nav": {
+    "dashboard": "داشبورد",
+    "properties": "املاک",
+    "customers": "مشتریان",
+    "pipeline": "قیف فروش",
+    "contracts": "قراردادها",
+    "approvals": "تأییدات قرارداد",
+    "leadDeletions": "نظارت بر حذف‌ها",
+    "reports": "گزارش‌ها",
+    "users": "کاربران",
+    "openMenu": "باز کردن منو"
+  },
+  "actions": {
+    "add": "افزودن",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "save": "ذخیره",
+    "cancel": "انصراف",
+    "confirm": "تأیید",
+    "search": "جستجو",
+    "filter": "فیلتر",
+    "close": "بستن",
+    "back": "بازگشت",
+    "logout": "خروج"
+  },
+  "states": {
+    "loading": "در حال بارگذاری...",
+    "empty": "موردی یافت نشد",
+    "error": "خطایی رخ داد"
+  },
+  "language": {
+    "label": "زبان",
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "theme": {
+    "light": "روشن",
+    "dark": "تیره"
+  },
+  "user": {
+    "menu": "حساب کاربری",
+    "profile": "پروفایل",
+    "settings": "تنظیمات"
+  },
+  "confirm": {
+    "title": "آیا مطمئن هستید؟",
+    "description": "این عملیات قابل بازگشت نیست."
+  },
+  "validation": {
+    "required": "این فیلد الزامی است",
+    "minLength": "حداقل {{count}} کاراکتر",
+    "positive": "باید عددی مثبت باشد",
+    "number": "لطفاً یک عدد معتبر وارد کنید",
+    "phone": "شماره موبایل معتبر نیست",
+    "nationalId": "کد ملی باید ۱۰ رقم معتبر باشد",
+    "email": "ایمیل معتبر نیست",
+    "rangeOrder": "مقدار «از» نباید بزرگ‌تر از «تا» باشد"
+  }
+}

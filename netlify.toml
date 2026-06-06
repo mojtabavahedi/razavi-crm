@@ -1,0 +1,25 @@
+# Netlify deployment for the Razavi CRM demo.
+#
+# The repository stays PRIVATE on GitHub, but the build Netlify publishes is a
+# fully working, self-contained demo that anyone can use from the public URL —
+# it runs entirely on the in-memory mock data/auth (no backend required).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Run the published demo against the in-memory mock services + fake login so
+  # it works standalone with no backend. Flip these to "false" once a real API
+  # is wired up (and set VITE_API_URL accordingly).
+  VITE_USE_MOCK = "true"
+  VITE_USE_MOCK_AUTH = "true"
+  VITE_API_URL = "/api"
+
+# Single-page-app fallback: let React Router handle every path on a hard refresh
+# or a deep link instead of returning a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

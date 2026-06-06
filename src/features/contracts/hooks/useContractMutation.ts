@@ -1,0 +1,59 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { contractsService } from '@/services/contracts.service'
+import { toast } from '@/shared/components/ui/toast'
+import { propertyKeys } from '@/features/properties/hooks/useProperties'
+import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
+import type { ContractPayload } from '../schemas/contract.schema'
+import { contractKeys } from './useContracts'
+
+/** Create / update / delete mutations with list cache invalidation and
+ *  success/error status notifications (mirrors `usePropertyMutation`). */
+export function useContractMutation() {
+  const qc = useQueryClient()
+  const { t } = useTranslation('contracts')
+  // A contract's lifecycle drives the linked property's listing status, so
+  // refresh the property bank alongside the contract list.
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: contractKeys.all })
+    qc.invalidateQueries({ queryKey: propertyKeys.all })
+    // Revenue, deal counts and KPIs on the dashboard derive from contracts.
+    qc.invalidateQueries({ queryKey: dashboardKeys.all })
+  }
+
+  const onError = () => toast({ variant: 'error', title: t('form.error') })
+
+  const create = useMutation({
+    mutationFn: (payload: ContractPayload) => contractsService.create(payload),
+    onSuccess: (created) => {
+      invalidate()
+      toast({
+        variant: 'success',
+        title: t('form.created'),
+        description: created.number,
+      })
+    },
+    onError,
+  })
+
+  const update = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: ContractPayload }) =>
+      contractsService.update(id, payload),
+    onSuccess: () => {
+      invalidate()
+      toast({ variant: 'success', title: t('form.updated') })
+    },
+    onError,
+  })
+
+  const remove = useMutation({
+    mutationFn: (id: string) => contractsService.remove(id),
+    onSuccess: () => {
+      invalidate()
+      toast({ variant: 'success', title: t('form.deleted') })
+    },
+    onError,
+  })
+
+  return { create, update, remove }
+}

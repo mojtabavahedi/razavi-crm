@@ -1,0 +1,36 @@
+{
+  "title": "Management Reports",
+  "subtitle": "Key indicators, advisor performance and commission ready for settlement",
+  "export": "Export",
+  "kpi": {
+    "activeFiles": "Active Listings",
+    "signedContracts": "Signed Contracts",
+    "revenue": "Agency Revenue",
+    "pendingCommission": "Pending Commission"
+  },
+  "range": {
+    "from": "From",
+    "to": "To",
+    "month": "Month"
+  },
+  "charts": {
+    "revenueTitle": "Monthly Revenue Trend",
+    "performanceTitle": "Advisor Performance"
+  },
+  "table": {
+    "agent": "Advisor",
+    "contracts": "Contracts",
+    "volume": "Deal Volume",
+    "commission": "Agency Commission",
+    "agentShare": "Advisor Share",
+    "ownShare": "Own deals share",
+    "overrideShare": "Override share",
+    "total": "Total commission",
+    "seniorTag": "Senior"
+  },
+  "settlement": {
+    "title": "Commission Ready for Settlement",
+    "totalContracts": "Total contracts",
+    "total": "Total to settle"
+  }
+}

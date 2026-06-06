@@ -1,0 +1,40 @@
+import type { ActivityAction, Role, UserStatus } from '@/types/enums'
+
+/** A user account managed from the admin panel. Distinct from the `User` in
+ *  auth.types (which models the *current* session) — this one carries the
+ *  account lifecycle fields admins edit. */
+export interface ManagedUser {
+  id: string
+  fullName: string
+  email: string
+  phone?: string
+  role: Role
+  status: UserStatus
+  /** The senior advisor who manages this user (org chart). A senior only sees
+   *  and manages users whose `managerId` is their own id. */
+  managerId?: string
+  createdAt: string
+  /** Last time the user was active (for the list + "غیرفعال" detection). */
+  lastActiveAt?: string
+}
+
+/** One entry in a user's activity log. */
+export interface ActivityLogEntry {
+  id: string
+  userId: string
+  action: ActivityAction
+  /** Human-readable object the action touched (e.g. contract number). */
+  target?: string
+  createdAt: string
+}
+
+/** Filter set for the user list. */
+export interface UserFilters {
+  search?: string
+  role?: Role
+  status?: UserStatus
+  /** Restrict to users managed by this senior advisor (team scope). */
+  managerId?: string
+  page?: number
+  perPage?: number
+}
