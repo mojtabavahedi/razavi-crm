@@ -23,7 +23,7 @@ export const mockLeadDeletions: LeadDeletion[] = [
     customerId: 'c-1901',
     customerName: 'سمیرا یوسفی',
     customerPhone: '09361112299',
-    stage: PIPELINE_STAGE.CONTACT,
+    stage: PIPELINE_STAGE.CONTACT_OWNER,
     agentId: 'a-2',
     agentName: 'مهدی عباسی',
     reason: 'شماره تماس تکراری بود.',

@@ -17,7 +17,8 @@ import type {
  *  نگار حسینی (a-3) is the senior advisor; the rest report to her. */
 export const mockAgents: Agent[] = [
   { id: 'a-3', name: 'نگار حسینی' },
-  { id: 'a-1', name: 'سارا کریمی', managerId: 'a-3' },
+  // سارا کریمی has a value cap: she only sees files up to ۱۵ میلیارد تومان.
+  { id: 'a-1', name: 'سارا کریمی', managerId: 'a-3', maxFileValue: 15_000_000_000 },
   { id: 'a-2', name: 'مهدی عباسی', managerId: 'a-3' },
   { id: 'a-4', name: 'علی موسوی', managerId: 'a-3' },
 ]
@@ -55,7 +56,7 @@ export const mockCustomers: Customer[] = [
     phone: '09151234567',
     email: 'rezaei@example.com',
     source: CUSTOMER_SOURCE.REFERRAL,
-    stage: PIPELINE_STAGE.CONTACT,
+    stage: PIPELINE_STAGE.CONTACT_CUSTOMER,
     assignedAgentId: 'a-1',
     assignedAgentName: 'سارا کریمی',
     requirement: {
@@ -136,7 +137,7 @@ export const mockCustomers: Customer[] = [
     phone: '09365557788',
     email: 'tehrani@example.com',
     source: CUSTOMER_SOURCE.SOCIAL,
-    stage: PIPELINE_STAGE.CONTACT,
+    stage: PIPELINE_STAGE.REGISTERED,
     assignedAgentId: 'a-4',
     assignedAgentName: 'علی موسوی',
     requirement: {

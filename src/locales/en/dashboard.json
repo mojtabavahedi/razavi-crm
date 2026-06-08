@@ -3,15 +3,15 @@
   "welcome": "Welcome, {{name}}",
   "stats": {
     "activeProperties": "Active Properties",
-    "openLeads": "Open Leads",
+    "openLeads": "Open Requests",
     "todayVisits": "Today's Visits",
     "monthlyContracts": "Contracts This Month"
   },
   "salesFunnel": {
     "title": "Sales Funnel",
-    "subtitle": "Four-stage performance this month",
+    "subtitle": "Performance this month",
     "stages": {
-      "leads": "Leads",
+      "leads": "Open Requests",
       "visits": "Visits",
       "offers": "Offers",
       "deals": "Deals"
@@ -22,8 +22,12 @@
     "empty": "No follow-ups scheduled for today",
     "lastContact": "Last contact: {{date}}",
     "noContact": "No contact yet",
+    "openRequests_one": "{{count}} open request",
+    "openRequests_other": "{{count}} open requests",
     "actions": {
-      "contact": "Call & introduce listings",
+      "registered": "Review & start follow-up",
+      "contact_owner": "Contact the owner",
+      "contact_customer": "Contact the customer",
       "visit": "Arrange & follow up visit",
       "negotiate": "Follow up negotiation & offer",
       "contract": "Finalize & sign contract"
@@ -43,9 +47,14 @@
     "title": "Team Pipeline",
     "subtitle": "Senior agent view",
     "agent": "Agent",
-    "activeFiles": "Active files",
+    "activeFiles": "Free files",
     "deals": "Deals",
-    "conversion": "Conversion"
+    "conversion": "Conversion",
+    "progress": "Progress",
+    "expandHint": "Click an advisor to see each customer's stage detail",
+    "customer": "Customer",
+    "stage": "Stage",
+    "noCustomers": "No customers for this advisor"
   },
   "manager": {
     "title": "Office KPIs",
@@ -53,6 +62,17 @@
     "totalRevenue": "Total Revenue (Toman)",
     "totalDeals": "Total Deals",
     "activeAgents": "Active Agents",
-    "avgDealSize": "Avg. Deal Size"
+    "avgDealSize": "Avg. Deal Size",
+    "rangeFrom": "From date",
+    "rangeTo": "To date"
+  },
+  "followups": {
+    "title": "Advisor Follow-ups",
+    "subtitle": "Open request count per advisor",
+    "openRequests_one": "{{count}} open request",
+    "openRequests_other": "{{count}} open requests",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "empty": "No open requests"
   }
 }

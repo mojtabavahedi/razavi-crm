@@ -24,6 +24,7 @@
   "types": {
     "apartment": "Apartment",
     "villa": "Villa",
+    "old_house": "Old / Demolition",
     "land": "Land",
     "commercial": "Commercial",
     "office": "Office"
@@ -35,7 +36,8 @@
   },
   "transactionType": {
     "sale": "Sale",
-    "rent": "Rent"
+    "rent": "Rent",
+    "full_mortgage": "Full Mortgage"
   },
   "status": {
     "active": "Active",
@@ -56,7 +58,7 @@
     "allTypes": "All types",
     "allDocuments": "All documents",
     "allRegions": "All regions",
-    "allTransactions": "Sale & rent",
+    "allTransactions": "All options",
     "reset": "Clear filters"
   },
   "form": {
@@ -83,6 +85,26 @@
     "done": "File allocated successfully",
     "ownerLabel": "Advisor: {{name}}",
     "unassigned": "Unassigned"
+  },
+  "owner": {
+    "name": "Owner",
+    "phone": "Owner phone",
+    "locked": "Owner details are revealed once the file is allocated to you"
+  },
+  "assignRequest": {
+    "request": "Request allocation",
+    "pending": "Allocation requested",
+    "title": "Request file allocation",
+    "description": "This request is sent to your senior advisor; once approved, the file is allocated to you.",
+    "note": "Note (optional)",
+    "placeholder": "Why you are requesting this file...",
+    "submit": "Send request",
+    "sent": "Allocation request sent",
+    "approved": "Request approved and file allocated",
+    "rejected": "Request rejected",
+    "incomingTitle": "File allocation requests",
+    "approve": "Approve & allocate",
+    "reject": "Reject"
   },
   "display": {
     "deposit": "Deposit",

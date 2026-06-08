@@ -1,6 +1,7 @@
 import client from './api.client'
 import { USE_MOCK, mockDelay } from './mock'
 import { mockActivity, mockUsers } from './mock/users.mock'
+import { mockAgents } from './mock/customers.mock'
 import type { Paginated } from '@/types/api.types'
 import type {
   ActivityLogEntry,
@@ -44,6 +45,14 @@ function paginate(items: ManagedUser[], f: UserFilters): Paginated<ManagedUser> 
 
 let userSeq = 6000
 
+/** Mirror an advisor's value cap onto the org-chart agent record, which the
+ *  property bank reads to limit what a regular advisor sees (single source for
+ *  the demo). */
+function syncAgentCap(id: string, maxFileValue?: number) {
+  const agent = mockAgents.find((a) => a.id === id)
+  if (agent) agent.maxFileValue = maxFileValue
+}
+
 export const usersService = {
   async getAll(filters: UserFilters = {}): Promise<Paginated<ManagedUser>> {
     if (USE_MOCK) {
@@ -66,6 +75,7 @@ export const usersService = {
         managerId,
       }
       mockUsers.unshift(created)
+      syncAgentCap(created.id, created.maxFileValue)
       return mockDelay(created)
     }
     const { data } = await client.post<ManagedUser>('/users', {
@@ -85,6 +95,7 @@ export const usersService = {
         phone: payload.phone || undefined,
       }
       mockUsers[idx] = updated
+      syncAgentCap(id, updated.maxFileValue)
       return mockDelay(updated)
     }
     const { data } = await client.put<ManagedUser>(`/users/${id}`, payload)

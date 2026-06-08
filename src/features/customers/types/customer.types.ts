@@ -37,6 +37,11 @@ export interface Customer {
   assignedAgentId: string
   assignedAgentName: string
   requirement: CustomerRequirement
+  /** Comprehensive history (سابقه جامع): number of previous deals, the exact
+   *  referrer (معرف), and place of residence (محل سکونت). Shown on the profile. */
+  pastDealsCount?: number
+  referrerName?: string
+  residence?: string
   createdAt: string
   lastContactAt?: string
 }
@@ -71,6 +76,9 @@ export interface Agent {
   /** The senior advisor who manages this agent (org chart). Undefined for a
    *  senior/top-level advisor. Drives team-based data scoping. */
   managerId?: string
+  /** Visibility cap (سقف ارزش فایل) set by the senior: this advisor only sees
+   *  property files at or below this value. Undefined = no cap. */
+  maxFileValue?: number
 }
 
 /** Filter set for the customer list page. */

@@ -21,7 +21,9 @@ import {
   PIPELINE_STAGES,
   PROPERTY_TYPE,
   TRANSACTION_TYPE,
+  isFullAccessRole,
 } from '@/types/enums'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { formatPriceUnit } from '@/shared/utils/formatters'
 import { toLatinDigits } from '@/shared/utils/persian'
 import {
@@ -94,7 +96,14 @@ export function CustomerForm({
   const { t: tCommon } = useTranslation('common')
   const { create, update } = useCustomerMutation()
   const { data: agents = [] } = useScopedAgents()
+  const { user } = useAuth()
   const isEdit = Boolean(customer)
+  // Full-access roles (مدیر سیستم / مشاور حقوقی) choose the owning advisor (or
+  // leave it unassigned). A regular/senior advisor's new customer auto-belongs
+  // to them, so the advisor picker is hidden and the owner is set on submit.
+  const isFullAccess = !!user && isFullAccessRole(user.role)
+  const autoOwn = !isEdit && !isFullAccess
+  const showAgentField = isFullAccess || isEdit
 
   const schema = useMemo(() => createCustomerSchema(tCommon), [tCommon])
 
@@ -114,6 +123,9 @@ export function CustomerForm({
           source: customer.source,
           stage: customer.stage,
           assignedAgentId: customer.assignedAgentId,
+          pastDealsCount: customer.pastDealsCount,
+          referrerName: customer.referrerName,
+          residence: customer.residence,
           requirement: {
             transactionType: customer.requirement.transactionType,
             propertyType: customer.requirement.propertyType,
@@ -127,7 +139,7 @@ export function CustomerForm({
           },
         }
       : {
-          stage: PIPELINE_STAGE.CONTACT,
+          stage: PIPELINE_STAGE.REGISTERED,
           requirement: { regions: [] },
         },
   })
@@ -149,7 +161,12 @@ export function CustomerForm({
       if (isEdit && customer) {
         await update.mutateAsync({ id: customer.id, payload: values })
       } else {
-        await create.mutateAsync(values)
+        // An advisor's new customer is automatically owned by them.
+        const payload =
+          autoOwn && user
+            ? { ...values, assignedAgentId: user.id }
+            : values
+        await create.mutateAsync(payload)
       }
       onOpenChange(false)
     } catch {
@@ -216,18 +233,45 @@ export function CustomerForm({
                 </Select>
               </Field>
 
+              {showAgentField && (
+                <Field
+                  label={t('fields.agent')}
+                  error={errors.assignedAgentId?.message}
+                >
+                  <Select {...register('assignedAgentId')}>
+                    <option value="">{t('form.unassigned')}</option>
+                    {agents.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <h3 className="text-sm font-semibold text-muted-foreground">
+              {t('form.historySection')}
+            </h3>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field
-                label={t('fields.agent')}
-                error={errors.assignedAgentId?.message}
+                label={t('fields.pastDealsCount')}
+                error={errors.pastDealsCount?.message}
               >
-                <Select {...register('assignedAgentId')}>
-                  <option value="">—</option>
-                  {agents.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                    </option>
-                  ))}
-                </Select>
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  {...register('pastDealsCount', numberField)}
+                />
+              </Field>
+              <Field label={t('fields.referrerName')}>
+                <Input {...register('referrerName')} />
+              </Field>
+              <Field label={t('fields.residence')}>
+                <Input {...register('residence')} />
               </Field>
             </div>
           </section>

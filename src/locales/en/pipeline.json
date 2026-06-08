@@ -2,7 +2,9 @@
   "title": "Pipeline",
   "description": "Drag a customer card to move it between stages",
   "stages": {
-    "contact": "Initial contact",
+    "registered": "Registered customer",
+    "contact_owner": "Contact owner",
+    "contact_customer": "Contact customer",
     "visit": "Visit",
     "negotiate": "Negotiation",
     "contract": "Contract"
@@ -11,9 +13,26 @@
   "allAdvisors": "All advisors",
   "emptyColumn": "Nothing in this stage",
   "viewProfile": "View profile",
+  "progress": "Progress",
   "confirmContract": {
     "title": "Move to the contract stage",
     "description": "Are you sure you want to move this customer to the contract column? After this move the card can no longer be deleted or dragged back to an earlier stage.",
     "confirm": "Yes, move it"
+  },
+  "visitForm": {
+    "title": "Record visit details",
+    "description": "To move the customer to the visit stage, enter the exact visit date and time.",
+    "date": "Visit date",
+    "time": "Visit time",
+    "submit": "Save visit",
+    "logBody": "Visit scheduled for {{date}} at {{time}}"
+  },
+  "stageNote": {
+    "title": "Stage note",
+    "description": "You can record a note for this stage (optional).",
+    "placeholder": "Note for this stage...",
+    "submit": "Save & move",
+    "skip": "No note",
+    "logBody": "Moved to \"{{stage}}\"{{note}}"
   }
 }

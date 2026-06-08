@@ -4,6 +4,7 @@
   "count": "{{count}} users",
   "roles": {
     "admin": "Administrator",
+    "legal": "Legal Advisor",
     "manager": "Manager",
     "senior": "Senior Agent",
     "agent": "Agent",
@@ -18,7 +19,9 @@
     "email": "Email",
     "phone": "Mobile",
     "role": "Role",
-    "status": "Status"
+    "status": "Status",
+    "maxFileValue": "File value cap (Toman)",
+    "maxFileValueHint": "The advisor only sees files up to this amount. Empty = no cap."
   },
   "table": {
     "user": "User",

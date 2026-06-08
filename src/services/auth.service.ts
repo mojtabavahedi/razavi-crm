@@ -20,6 +20,7 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK_AUTH === 'true'
  *  Any other email falls back to admin. */
 const MOCK_IDENTITIES: Record<string, { role: Role; id: string }> = {
   admin: { role: ROLE.ADMIN, id: 'u-1' },
+  legal: { role: ROLE.LEGAL, id: 'u-2' },
   senior: { role: ROLE.SENIOR, id: 'a-3' },
   agent: { role: ROLE.AGENT, id: 'a-1' },
   agent2: { role: ROLE.AGENT, id: 'a-2' },
@@ -34,8 +35,15 @@ function resolveMockIdentity(email: string): { role: Role; id: string } {
  *  same identity and team scope after a page refresh. */
 const MOCK_TOKEN_PREFIX = 'mock:'
 
+/** Friendly display names for the non-advisor mock identities (مدیر سیستم /
+ *  مشاور حقوقی) that don't live in `mockAgents`. */
+const STAFF_NAMES: Record<string, string> = {
+  'u-1': 'مدیر سیستم',
+  'u-2': 'مشاور حقوقی',
+}
+
 function buildMockUser(role: Role, id: string, email: string): User {
-  const name = mockAgents.find((a) => a.id === id)?.name ?? ''
+  const name = mockAgents.find((a) => a.id === id)?.name ?? STAFF_NAMES[id] ?? ''
   return {
     id,
     fullName: name,

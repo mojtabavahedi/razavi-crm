@@ -1,5 +1,9 @@
 {
   "title": "Contracts",
+  "tabs": {
+    "contracts": "Contracts",
+    "approvals": "Contract approvals"
+  },
   "addContract": "Add Contract",
   "count": "{{count}} contracts",
   "toman": "Toman",

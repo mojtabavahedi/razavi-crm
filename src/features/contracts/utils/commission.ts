@@ -1,4 +1,7 @@
-import { TRANSACTION_TYPE, type TransactionType } from '@/types/enums'
+import {
+  isRentLikeTransaction,
+  type TransactionType,
+} from '@/types/enums'
 import type { Contract } from '../types/contract.types'
 
 /** Agency commission tariff (تعرفه کمیسیون). Values follow the common Iranian
@@ -21,9 +24,10 @@ export const DEFAULT_AGENT_SHARE = 0.4
  *  their team (پورسانت سرپرستی), as a fraction of the agency commission. */
 export const SENIOR_OVERRIDE_SHARE = 0.1
 
-/** Default per-side commission rate for a deal type. */
+/** Default per-side commission rate for a deal type. Rent-like deals (اجاره و
+ *  رهن کامل) use the rent tariff; an outright sale uses the sale tariff. */
 export function defaultCommissionRate(type: TransactionType): number {
-  return type === TRANSACTION_TYPE.RENT
+  return isRentLikeTransaction(type)
     ? RENT_COMMISSION_RATE
     : SALE_COMMISSION_RATE
 }
@@ -60,10 +64,9 @@ type CommissionInput = Pick<
 
 /** Compute the full commission breakdown for a deal. Pure — no side effects. */
 export function computeCommission(input: CommissionInput): CommissionBreakdown {
-  const base =
-    input.type === TRANSACTION_TYPE.RENT
-      ? (input.rent ?? 0) + (input.deposit ?? 0) * DEPOSIT_TO_RENT_RATE
-      : input.price ?? 0
+  const base = isRentLikeTransaction(input.type)
+    ? (input.rent ?? 0) + (input.deposit ?? 0) * DEPOSIT_TO_RENT_RATE
+    : input.price ?? 0
 
   const perSide = Math.round(base * input.commissionRate)
   const subtotal = perSide * 2

@@ -1,5 +1,5 @@
 import { useAuth } from './useAuth'
-import { ROLE } from '@/types/enums'
+import { ROLE, isFullAccessRole } from '@/types/enums'
 
 export interface DataScope {
   /** Advisor ids the current user may see. `null` = unrestricted (admin). */
@@ -17,7 +17,8 @@ export function useDataScope(): DataScope {
   const { user } = useAuth()
 
   if (!user) return { agentIds: [], isScoped: true }
-  if (user.role === ROLE.ADMIN) return { agentIds: null, isScoped: false }
+  // admin + legal advisor see everything (unrestricted).
+  if (isFullAccessRole(user.role)) return { agentIds: null, isScoped: false }
   if (user.role === ROLE.SENIOR) {
     return {
       agentIds: [user.id, ...(user.managedAgentIds ?? [])],

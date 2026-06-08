@@ -7,6 +7,9 @@ import {
   Trash2,
   UserPlus,
   UserRound,
+  Phone,
+  Lock,
+  Send,
 } from 'lucide-react'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Badge, type BadgeProps } from '@/shared/components/ui/badge'
@@ -31,6 +34,14 @@ interface PropertyCardProps {
   onAssign?: (property: Property) => void
   /** Name of the advisor the file is currently allocated to, if any. */
   ownerName?: string
+  /** Whether to reveal the owner's (مالک) contact details — only true once the
+   *  file is allocated to the viewer (or they have full access). */
+  canSeeOwner?: boolean
+  /** A plain advisor's "request allocation" action (تیکت تخصیص). Shown when
+   *  provided (file not yet allocated to them). */
+  onRequestAssign?: (property: Property) => void
+  /** True when the viewer already has an open assignment request for this file. */
+  assignmentPending?: boolean
 }
 
 export function PropertyCard({
@@ -39,6 +50,9 @@ export function PropertyCard({
   onDelete,
   onAssign,
   ownerName,
+  canSeeOwner = false,
+  onRequestAssign,
+  assignmentPending = false,
 }: PropertyCardProps) {
   const { t, i18n } = useTranslation(['properties', 'common'])
   const fa = i18n.language === 'fa'
@@ -70,7 +84,7 @@ export function PropertyCard({
           </Badge>
         </div>
 
-        {property.transactionType === TRANSACTION_TYPE.RENT ? (
+        {property.transactionType !== TRANSACTION_TYPE.SALE ? (
           <div className="space-y-0.5">
             <p className="flex items-baseline justify-between gap-2">
               <span className="text-xs text-muted-foreground">
@@ -124,6 +138,46 @@ export function PropertyCard({
               : t('assign.unassigned')}
           </span>
         </p>
+
+        {/* Owner (مالک) contact — visible only after the file is allocated to
+            the viewer, otherwise a locked placeholder (requirement #7). */}
+        {(property.ownerName || property.ownerPhone) &&
+          (canSeeOwner ? (
+            <div className="space-y-0.5 rounded-md bg-muted/50 p-2 text-xs">
+              {property.ownerName && (
+                <p className="flex items-center gap-1.5">
+                  <UserRound className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  {t('owner.name')}: {property.ownerName}
+                </p>
+              )}
+              {property.ownerPhone && (
+                <p className="flex items-center gap-1.5" dir="ltr">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  {property.ownerPhone}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="flex items-center gap-1.5 rounded-md bg-muted/50 p-2 text-xs text-muted-foreground">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              {t('owner.locked')}
+            </p>
+          ))}
+
+        {onRequestAssign && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            disabled={assignmentPending}
+            onClick={() => onRequestAssign(property)}
+          >
+            <Send className="h-4 w-4" />
+            {assignmentPending
+              ? t('assignRequest.pending')
+              : t('assignRequest.request')}
+          </Button>
+        )}
 
         <div className="flex items-center justify-between pt-1">
           <div className="flex gap-1">

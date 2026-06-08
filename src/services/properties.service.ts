@@ -21,6 +21,11 @@ function applyFilters(items: Property[], f: PropertyFilters): Property[] {
       const visible = p.assignedToAll || f.agentIds.some((id) => owners.has(id))
       if (!visible) return false
     }
+    // Value cap (سقف ارزش فایل): a plain advisor only sees files at/below it.
+    if (f.maxValue != null) {
+      const value = p.price || (p.deposit ?? 0) + (p.rent ?? 0)
+      if (value > f.maxValue) return false
+    }
     if (f.search) {
       const q = f.search.toLowerCase()
       if (
@@ -149,6 +154,31 @@ export const propertiesService = {
     const { data } = await client.patch<Property>(
       `/properties/${id}/assign`,
       input,
+    )
+    return data
+  },
+
+  /** Add a single advisor to a file's allocations without dropping the existing
+   *  ones (used when a senior approves an advisor's assignment request). */
+  async addAssignee(id: string, agentId: string): Promise<Property> {
+    if (USE_MOCK) {
+      const idx = mockProperties.findIndex((p) => p.id === id)
+      if (idx === -1) throw new Error('Property not found')
+      const current = mockProperties[idx]
+      const next = new Set(current.assignedAgentIds ?? [])
+      next.add(agentId)
+      const updated: Property = {
+        ...current,
+        assignedToAll: false,
+        assignedAgentIds: [...next],
+        agentId: current.agentId ?? agentId,
+      }
+      mockProperties[idx] = updated
+      return mockDelay(updated)
+    }
+    const { data } = await client.patch<Property>(
+      `/properties/${id}/assignee`,
+      { agentId },
     )
     return data
   },

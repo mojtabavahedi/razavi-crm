@@ -162,7 +162,7 @@ function ContractDocument({
   contract: Contract
   labels: PdfLabels
 }) {
-  const isRent = contract.type === TRANSACTION_TYPE.RENT
+  const isRent = contract.type !== TRANSACTION_TYPE.SALE
   const commission = computeCommission(contract)
   const align = labels.rtl ? ('right' as const) : ('left' as const)
   const money = (n: number) =>

@@ -11,10 +11,11 @@ import { ROLE } from '@/types/enums'
 // The PDF renderer is heavy, so the download button loads on demand.
 const GuidePdfButton = lazy(() => import('./components/GuidePdf'))
 
-type RoleKey = 'agent' | 'senior' | 'admin'
+type RoleKey = 'agent' | 'senior' | 'admin' | 'legal'
 
 const ROLE_KEYS: Record<string, RoleKey> = {
   [ROLE.ADMIN]: 'admin',
+  [ROLE.LEGAL]: 'legal',
   [ROLE.SENIOR]: 'senior',
   [ROLE.AGENT]: 'agent',
 }

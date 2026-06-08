@@ -2,16 +2,16 @@
   "title": "داشبورد",
   "welcome": "خوش آمدید، {{name}}",
   "stats": {
-    "activeProperties": "املاک فعال",
-    "openLeads": "سرنخ‌های باز",
+    "activeProperties": "ملک‌های فعال",
+    "openLeads": "درخواست‌های باز",
     "todayVisits": "بازدیدهای امروز",
     "monthlyContracts": "قراردادهای ماه"
   },
   "salesFunnel": {
     "title": "قیف فروش",
-    "subtitle": "عملکرد چهارمرحله‌ای این ماه",
+    "subtitle": "عملکرد این ماه",
     "stages": {
-      "leads": "سرنخ‌ها",
+      "leads": "درخواست‌های باز",
       "visits": "بازدیدها",
       "offers": "پیشنهادها",
       "deals": "معاملات"
@@ -22,8 +22,12 @@
     "empty": "پیگیری‌ای برای امروز ثبت نشده",
     "lastContact": "آخرین تماس: {{date}}",
     "noContact": "بدون تماس",
+    "openRequests_one": "{{count}} درخواست باز",
+    "openRequests_other": "{{count}} درخواست باز",
     "actions": {
-      "contact": "تماس و معرفی فایل",
+      "registered": "بررسی و شروع پیگیری مشتری",
+      "contact_owner": "تماس با مالک",
+      "contact_customer": "تماس با مشتری",
       "visit": "هماهنگی و پیگیری بازدید",
       "negotiate": "پیگیری مذاکره و پیشنهاد قیمت",
       "contract": "تکمیل و عقد قرارداد"
@@ -43,9 +47,14 @@
     "title": "وضعیت فایل‌های تیم",
     "subtitle": "نمای مشاور ارشد",
     "agent": "مشاور",
-    "activeFiles": "فایل فعال",
+    "activeFiles": "فایل آزاد",
     "deals": "معامله",
-    "conversion": "نرخ تبدیل"
+    "conversion": "نرخ تبدیل",
+    "progress": "درصد پیشرفت",
+    "expandHint": "برای دیدن جزئیات مراحل هر مشتری، روی مشاور کلیک کنید",
+    "customer": "مشتری",
+    "stage": "مرحله",
+    "noCustomers": "مشتری‌ای برای این مشاور ثبت نشده"
   },
   "manager": {
     "title": "شاخص‌های کل دفتر",
@@ -53,6 +62,17 @@
     "totalRevenue": "درآمد کل (تومان)",
     "totalDeals": "کل معاملات",
     "activeAgents": "مشاوران فعال",
-    "avgDealSize": "میانگین ارزش معامله"
+    "avgDealSize": "میانگین ارزش معامله",
+    "rangeFrom": "از تاریخ",
+    "rangeTo": "تا تاریخ"
+  },
+  "followups": {
+    "title": "پیگیری‌های مشاوران",
+    "subtitle": "تعداد درخواست‌های باز هر مشاور",
+    "openRequests_one": "{{count}} درخواست باز",
+    "openRequests_other": "{{count}} درخواست باز",
+    "moveUp": "بالاتر",
+    "moveDown": "پایین‌تر",
+    "empty": "درخواست بازی وجود ندارد"
   }
 }

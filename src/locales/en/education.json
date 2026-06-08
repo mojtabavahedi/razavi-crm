@@ -6,12 +6,14 @@
   "roleTitle": {
     "agent": "Advisor",
     "senior": "Senior advisor",
-    "admin": "System manager"
+    "admin": "System manager",
+    "legal": "Legal advisor"
   },
   "intro": {
     "agent": "As an advisor you only see the customers and property files assigned to you. The path below walks you from registering a customer to closing a contract.",
     "senior": "As a senior advisor, in addition to an advisor's tasks, you manage a team of advisors and approve their contracts.",
-    "admin": "As the system manager you have full access to every section and all data, including settings, approvals and agency-wide reports."
+    "admin": "As the system manager you have full access to every section and all data, including settings, approvals and agency-wide reports.",
+    "legal": "As a legal advisor you have full access to every section and all data, just like the system manager; only in \"Users\" is your access read-only."
   },
   "steps": {
     "agent": [
@@ -40,6 +42,14 @@
       "In \"Reports\", review revenue, commission and advisor performance across any date range and export CSV.",
       "In \"Users\", manage all users and roles and review their activity log.",
       "In \"Deletion monitor\", oversee lead deletions across the whole agency."
+    ],
+    "legal": [
+      "Sign in with your email and password; your role is \"Legal advisor\" with full access to every section, like the system manager.",
+      "You see every property file, customer and contract, and can edit them when needed.",
+      "In \"Contracts\" you can register or edit a contract and export the PDF.",
+      "In \"Approvals\" you can review contracts and approve or reject them.",
+      "In \"Reports\", review the office-wide KPIs and performance across any date range.",
+      "In \"Users\" you can only view users and their activity log; you cannot add, edit or delete a user."
     ]
   },
   "pdf": {

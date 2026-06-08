@@ -102,7 +102,7 @@ function GuideDocument({ labels }: { labels: GuideLabels }) {
 }
 
 interface GuidePdfButtonProps {
-  roleKey: 'agent' | 'senior' | 'admin'
+  roleKey: 'agent' | 'senior' | 'admin' | 'legal'
 }
 
 /** "Download PDF guide" button — renders the viewer's role-specific guide

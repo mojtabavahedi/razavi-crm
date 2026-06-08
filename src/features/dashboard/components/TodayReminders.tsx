@@ -6,14 +6,7 @@ import {
   CardTitle,
   CardContent,
 } from '@/shared/components/ui/card'
-import { Badge, type BadgeProps } from '@/shared/components/ui/badge'
 import type { Reminder } from '../hooks/useDashboardData'
-
-const priorityVariant: Record<Reminder['priority'], BadgeProps['variant']> = {
-  high: 'destructive',
-  medium: 'warning',
-  low: 'muted',
-}
 
 interface TodayRemindersProps {
   data: Reminder[]
@@ -60,9 +53,6 @@ export function TodayReminders({ data }: TodayRemindersProps) {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Badge variant={priorityVariant[reminder.priority]}>
-                    {t(`reminders.priority.${reminder.priority}`)}
-                  </Badge>
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" />
                     {lastContactLabel(reminder.lastContactAt)}

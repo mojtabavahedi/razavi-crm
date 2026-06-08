@@ -237,6 +237,45 @@ export default function CustomerProfilePage() {
             </CardContent>
           </Card>
 
+          {(customer.pastDealsCount != null ||
+            customer.referrerName ||
+            customer.residence) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  {t('profile.historyInfo')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {customer.pastDealsCount != null && (
+                  <DetailRow
+                    icon={CalendarClock}
+                    label={t('fields.pastDealsCount')}
+                    value={
+                      i18n.language === 'fa'
+                        ? toPersianDigits(customer.pastDealsCount)
+                        : customer.pastDealsCount
+                    }
+                  />
+                )}
+                {customer.referrerName && (
+                  <DetailRow
+                    icon={UserRound}
+                    label={t('fields.referrerName')}
+                    value={customer.referrerName}
+                  />
+                )}
+                {customer.residence && (
+                  <DetailRow
+                    icon={Phone}
+                    label={t('fields.residence')}
+                    value={customer.residence}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           <RequirementCard customer={customer} />
         </div>
 

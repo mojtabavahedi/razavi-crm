@@ -19,8 +19,8 @@ import { Button } from '@/shared/components/ui/button'
 import {
   CONTRACT_STATUS,
   LISTING_STATUS,
-  ROLE,
   TRANSACTION_TYPE,
+  isFullAccessRole,
 } from '@/types/enums'
 import { formatPriceUnit } from '@/shared/utils/formatters'
 import { toLatinDigits } from '@/shared/utils/persian'
@@ -91,8 +91,8 @@ export function ContractForm({
   // everyone else's submissions are drafts at the default tariff. In the sales
   // funnel (`forceDraft`) the status picker is hidden for everyone, the manager
   // included, and the contract is always filed as a draft.
-  const canSetStatus = user?.role === ROLE.ADMIN && !forceDraft
-  const isAdmin = user?.role === ROLE.ADMIN
+  const canSetStatus = !!user && isFullAccessRole(user.role) && !forceDraft
+  const isAdmin = !!user && isFullAccessRole(user.role)
   const { agentIds } = useDataScope()
   const { data: propertyData } = useProperties({
     page: 1,
@@ -162,7 +162,10 @@ export function ContractForm({
   }
 
   const type = watch('type')
-  const isRent = type === TRANSACTION_TYPE.RENT
+  // Rent-like deals (اجاره و رهن کامل) show deposit/rent fields. Full mortgage
+  // has no monthly rent, but the field stays visible (left empty / zero).
+  const isRent = type !== TRANSACTION_TYPE.SALE
+  const isFullMortgage = type === TRANSACTION_TYPE.FULL_MORTGAGE
 
   // Property picker must stay in sync with the property bank: only files that
   // are currently ACTIVE (فعال) and whose listing matches the deal type
@@ -420,18 +423,20 @@ export function ContractForm({
                     </p>
                   )}
                 </Field>
-                <Field label={t('fields.rent')} error={errors.rent?.message}>
-                  <Input
-                    type="number"
-                    inputMode="numeric"
-                    {...register('rent', numberField)}
-                  />
-                  {amountHint(watch('rent')) && (
-                    <p className="text-xs text-muted-foreground">
-                      {amountHint(watch('rent'))}
-                    </p>
-                  )}
-                </Field>
+                {!isFullMortgage && (
+                  <Field label={t('fields.rent')} error={errors.rent?.message}>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      {...register('rent', numberField)}
+                    />
+                    {amountHint(watch('rent')) && (
+                      <p className="text-xs text-muted-foreground">
+                        {amountHint(watch('rent'))}
+                      </p>
+                    )}
+                  </Field>
+                )}
               </div>
             ) : (
               <Field label={t('fields.price')} error={errors.price?.message}>

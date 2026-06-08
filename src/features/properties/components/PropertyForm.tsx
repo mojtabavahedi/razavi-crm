@@ -80,6 +80,8 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
           title: property.title,
           description: property.description,
           imageUrl: property.imageUrl,
+          ownerName: property.ownerName,
+          ownerPhone: property.ownerPhone,
           price: property.price,
           deposit: property.deposit,
           rent: property.rent,
@@ -99,7 +101,10 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
         },
   })
 
-  const isRent = watch('transactionType') === TRANSACTION_TYPE.RENT
+  const transactionType = watch('transactionType')
+  const isRent = Boolean(
+    transactionType && transactionType !== TRANSACTION_TYPE.SALE,
+  )
 
   /** Live "۳ میلیارد تومان" hint shown under the amount inputs as the user types. */
   const amountHint = (raw: unknown): string => {
@@ -336,6 +341,21 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
               </p>
             )}
           </Field>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label={t('owner.name')}>
+              <Input {...register('ownerName')} />
+            </Field>
+            <Field label={t('owner.phone')}>
+              <Input
+                type="tel"
+                inputMode="tel"
+                dir="ltr"
+                className="text-start"
+                {...register('ownerPhone')}
+              />
+            </Field>
+          </div>
 
           <Field label={t('fields.description')}>
             <Textarea {...register('description')} />

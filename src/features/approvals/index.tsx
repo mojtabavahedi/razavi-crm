@@ -24,7 +24,13 @@ import type {
   ContractApproval,
 } from './types/approval.types'
 
-export default function ApprovalsPage() {
+interface ApprovalsPageProps {
+  /** When embedded inside the merged قراردادها page (as the «تأیید قراردادها»
+   *  tab) the standalone page header is hidden. */
+  embedded?: boolean
+}
+
+export default function ApprovalsPage({ embedded = false }: ApprovalsPageProps) {
   const { t } = useTranslation('approvals')
   const { formatDate } = useDateFormat()
   const { user } = useAuth()
@@ -93,7 +99,7 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('subtitle')} />
+      {!embedded && <PageHeader title={t('title')} description={t('subtitle')} />}
 
       <Card>
         <CardContent className="p-4">

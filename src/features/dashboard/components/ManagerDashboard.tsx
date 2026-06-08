@@ -7,15 +7,24 @@ import {
   CardDescription,
   CardContent,
 } from '@/shared/components/ui/card'
+import { DateField } from '@/shared/components/ui/DateField'
+import { Label } from '@/shared/components/ui/label'
 import { formatPrice, formatNumber } from '@/shared/utils/formatters'
-import type { ManagerKpis } from '../hooks/useDashboardData'
+import type { ManagerKpis, DashboardRange } from '../hooks/useDashboardData'
 
 interface ManagerDashboardProps {
   data: ManagerKpis
+  /** Optional office-KPI date range filter (requirement #15). */
+  range?: DashboardRange
+  onRangeChange?: (range: DashboardRange) => void
 }
 
-/** Manager-only view: office-wide KPIs. */
-export function ManagerDashboard({ data }: ManagerDashboardProps) {
+/** Manager-only view: office-wide KPIs, with an optional date range filter. */
+export function ManagerDashboard({
+  data,
+  range,
+  onRangeChange,
+}: ManagerDashboardProps) {
   const { t, i18n } = useTranslation('dashboard')
   const lang = i18n.language
 
@@ -49,6 +58,26 @@ export function ManagerDashboard({ data }: ManagerDashboardProps) {
         <CardDescription>{t('manager.subtitle')}</CardDescription>
       </CardHeader>
       <CardContent>
+        {range && onRangeChange && (
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>{t('manager.rangeFrom')}</Label>
+              <DateField
+                value={range.from}
+                max={range.to}
+                onChange={(from) => onRangeChange({ ...range, from })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('manager.rangeTo')}</Label>
+              <DateField
+                value={range.to}
+                min={range.from}
+                onChange={(to) => onRangeChange({ ...range, to })}
+              />
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {kpis.map((kpi) => {
             const Icon = kpi.icon

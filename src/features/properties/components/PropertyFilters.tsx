@@ -89,7 +89,9 @@ export function PropertyFilters({ value, onChange }: PropertyFiltersProps) {
     v === '' ? undefined : Number(v)
 
   const isSale = value.transactionType === TRANSACTION_TYPE.SALE
-  const isRent = value.transactionType === TRANSACTION_TYPE.RENT
+  const isRent = Boolean(
+    value.transactionType && value.transactionType !== TRANSACTION_TYPE.SALE,
+  )
   const isAll = !value.transactionType
 
   /** Switching transaction type clears the amount ranges, since each mode

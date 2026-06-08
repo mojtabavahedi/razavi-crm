@@ -16,6 +16,9 @@ export interface ManagedUser {
   createdAt: string
   /** Last time the user was active (for the list + "غیرفعال" detection). */
   lastActiveAt?: string
+  /** Visibility cap (سقف ارزش فایل) for a regular advisor: they only see files
+   *  at or below this value. Set by their senior. Undefined = no cap. */
+  maxFileValue?: number
 }
 
 /** One entry in a user's activity log. */

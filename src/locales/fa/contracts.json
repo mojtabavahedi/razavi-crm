@@ -1,5 +1,9 @@
 {
   "title": "قراردادها",
+  "tabs": {
+    "contracts": "قراردادها",
+    "approvals": "تأیید قراردادها"
+  },
   "addContract": "افزودن قرارداد",
   "count": "{{count}} قرارداد",
   "toman": "تومان",

@@ -47,6 +47,9 @@ export function createPropertySchema(t: TFunction<'common'>) {
       description: z.string().optional(),
       /** Cover photo — a data URL (uploaded file) or an external image URL. */
       imageUrl: z.string().optional(),
+      /** Owner (مالک) contact — optional; revealed only after allocation. */
+      ownerName: z.string().optional(),
+      ownerPhone: z.string().optional(),
       price: amount,
       deposit: amount,
       rent: amount,
@@ -67,6 +70,15 @@ export function createPropertySchema(t: TFunction<'common'>) {
         if (!val.price || val.price <= 0) {
           ctx.addIssue({
             path: ['price'],
+            code: z.ZodIssueCode.custom,
+            message: t('validation.positive'),
+          })
+        }
+      } else if (val.transactionType === TRANSACTION_TYPE.FULL_MORTGAGE) {
+        // رهن کامل: the whole consideration is the deposit.
+        if (!val.deposit || val.deposit <= 0) {
+          ctx.addIssue({
+            path: ['deposit'],
             code: z.ZodIssueCode.custom,
             message: t('validation.positive'),
           })

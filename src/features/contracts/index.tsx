@@ -11,8 +11,14 @@ import { useDateFormat } from '@/shared/hooks/useDateFormat'
 import { useDataScope } from '@/shared/hooks/useDataScope'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { useAdvisorRoles } from '@/shared/hooks/useAdvisorRoles'
-import { CONTRACT_STATUS, ROLE, TRANSACTION_TYPE } from '@/types/enums'
+import {
+  CONTRACT_STATUS,
+  ROLE,
+  isFullAccessRole,
+  isRentLikeTransaction,
+} from '@/types/enums'
 import { formatPrice } from '@/shared/utils/formatters'
+import ApprovalsPage from '@/features/approvals'
 import { ContractFilters } from './components/ContractFilters'
 import { ContractForm } from './components/ContractForm'
 import { ContractStatusBadge } from './components/ContractStatusBadge'
@@ -35,9 +41,10 @@ export default function ContractsPage() {
   const { agentIds } = useDataScope()
   const { user } = useAuth()
   const { roleLabel } = useAdvisorRoles()
-  // Only the system manager registers contracts directly; advisors and senior
-  // advisors reach the contract stage through the sales pipeline instead.
-  const canAddContract = user?.role === ROLE.ADMIN
+  // Only full-access roles (مدیر سیستم / مشاور حقوقی) register contracts
+  // directly; advisors and senior advisors reach the contract stage through the
+  // sales pipeline instead.
+  const canAddContract = user ? isFullAccessRole(user.role) : false
   const [filters, setFilters] = useState<Filters>({ page: 1 })
   const debouncedFilters = useDebounce(filters, 350)
   const { data, isLoading, isFetching } = useContracts({
@@ -46,6 +53,8 @@ export default function ContractsPage() {
   })
   const { remove } = useContractMutation()
 
+  // Merged menu: «قراردادها» list + «تأیید قراردادها» (approvals) queue.
+  const [tab, setTab] = useState<'contracts' | 'approvals'>('contracts')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Contract | undefined>()
   const [deleteTarget, setDeleteTarget] = useState<Contract | null>(null)
@@ -69,7 +78,7 @@ export default function ContractsPage() {
   /** Direct edit: admin → all; senior → their team's contracts. Everyone else
    *  (and a senior on their own deal) must file an edit-request ticket. */
   const canEditDirectly = (c: Contract) => {
-    if (user?.role === ROLE.ADMIN) return true
+    if (user && isFullAccessRole(user.role)) return true
     if (user?.role === ROLE.SENIOR) {
       return (user.managedAgentIds ?? []).includes(c.agentId)
     }
@@ -83,14 +92,14 @@ export default function ContractsPage() {
   }
   const money = (n: number) => `${formatPrice(n, lang)} ${t('toman')}`
 
-  /** Numeric deal volume for totals: rent = deposit + rent, sale = price. */
+  /** Numeric deal volume for totals: rent-like = deposit + rent, sale = price. */
   const dealVolume = (c: Contract) =>
-    c.type === TRANSACTION_TYPE.RENT
+    isRentLikeTransaction(c.type)
       ? (c.deposit ?? 0) + (c.rent ?? 0)
       : c.price ?? 0
 
   const dealAmount = (c: Contract) =>
-    c.type === TRANSACTION_TYPE.RENT
+    isRentLikeTransaction(c.type)
       ? `${money(c.deposit ?? 0)} + ${money(c.rent ?? 0)}`
       : money(c.price ?? 0)
 
@@ -229,7 +238,7 @@ export default function ContractsPage() {
         title={t('title')}
         description={data ? t('count', { count: data.meta.total }) : undefined}
         actions={
-          canAddContract ? (
+          canAddContract && tab === 'contracts' ? (
             <Button onClick={openCreate}>
               <Plus className="h-4 w-4" />
               {t('addContract')}
@@ -238,6 +247,27 @@ export default function ContractsPage() {
         }
       />
 
+      <div className="flex gap-2 border-b">
+        {(['contracts', 'approvals'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={
+              tab === key
+                ? 'border-b-2 border-primary px-4 py-2 text-sm font-medium text-foreground'
+                : 'px-4 py-2 text-sm text-muted-foreground hover:text-foreground'
+            }
+          >
+            {t(`tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'approvals' ? (
+        <ApprovalsPage embedded />
+      ) : (
+        <>
       <ContractFilters value={filters} onChange={setFilters} />
 
       <IncomingEditRequests onEditContract={editContractById} />
@@ -280,6 +310,8 @@ export default function ContractsPage() {
             emptyMessage={t('states.empty', { ns: 'common' })}
           />
         </div>
+      )}
+        </>
       )}
 
       <ContractForm

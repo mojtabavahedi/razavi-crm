@@ -24,6 +24,9 @@ export default function UsersPage() {
   // themselves; an admin manages everyone with full role choice.
   const isSenior = user?.role === ROLE.SENIOR
   const teamManagerId = isSenior ? user?.id : undefined
+  // A legal advisor (مشاور حقوقی) has full read access here but cannot add,
+  // edit or deactivate users — the page is read-only for them.
+  const canManageUsers = user?.role !== ROLE.LEGAL
 
   const [filters, setFilters] = useState<Filters>({ page: 1 })
   const debouncedFilters = useDebounce(filters, 350)
@@ -105,32 +108,36 @@ export default function UsersPage() {
           >
             <History className="h-4 w-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => openEdit(u)}
-            aria-label={t('actions.edit', { ns: 'common' })}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={
-              u.status === USER_STATUS.ACTIVE
-                ? 'h-8 w-8 text-destructive'
-                : 'h-8 w-8 text-emerald-600'
-            }
-            onClick={() => toggleStatus(u)}
-            aria-label={
-              u.status === USER_STATUS.ACTIVE
-                ? t('actions.deactivate')
-                : t('actions.activate')
-            }
-          >
-            <Power className="h-4 w-4" />
-          </Button>
+          {canManageUsers && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => openEdit(u)}
+                aria-label={t('actions.edit', { ns: 'common' })}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={
+                  u.status === USER_STATUS.ACTIVE
+                    ? 'h-8 w-8 text-destructive'
+                    : 'h-8 w-8 text-emerald-600'
+                }
+                onClick={() => toggleStatus(u)}
+                aria-label={
+                  u.status === USER_STATUS.ACTIVE
+                    ? t('actions.deactivate')
+                    : t('actions.activate')
+                }
+              >
+                <Power className="h-4 w-4" />
+              </Button>
+            </>
+          )}
         </div>
       ),
     },
@@ -142,10 +149,12 @@ export default function UsersPage() {
         title={t('title')}
         description={data ? t('count', { count: data.meta.total }) : undefined}
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
-            {t('addUser')}
-          </Button>
+          canManageUsers ? (
+            <Button onClick={openCreate}>
+              <Plus className="h-4 w-4" />
+              {t('addUser')}
+            </Button>
+          ) : undefined
         }
       />
 

@@ -50,7 +50,14 @@ export function createCustomerSchema(t: TFunction<'common'>) {
         .optional(),
       source: z.enum(sources, required),
       stage: z.enum(stages),
-      assignedAgentId: z.string().min(1, required),
+      // Optional: an advisor's new customer auto-belongs to them; an admin/legal
+      // can leave it unassigned (بدون مشاور) for later allocation. Fields are
+      // required only up to «مرحله» (requirement #9).
+      assignedAgentId: z.string().optional(),
+      // Comprehensive history (سابقه جامع) — all optional.
+      pastDealsCount: optionalInt,
+      referrerName: z.string().optional(),
+      residence: z.string().optional(),
       requirement: z.object({
         transactionType: z.enum(transactionTypes).optional(),
         propertyType: z.enum(propertyTypes).optional(),

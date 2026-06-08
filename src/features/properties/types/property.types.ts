@@ -33,6 +33,10 @@ export interface Property {
   address: string
   location?: GeoPoint
   imageUrl?: string
+  /** Owner (مالک) contact details. Hidden in the UI until the file is allocated
+   *  to the viewing advisor (or the viewer has full access) — requirement #7. */
+  ownerName?: string
+  ownerPhone?: string
   /** Primary owning advisor (مشاور) — the agent who registered the file (or the
    *  first one it was allocated to). Drives ownership-based access scoping. */
   agentId?: string
@@ -75,6 +79,9 @@ export interface PropertyFilters {
   /** Ownership scope — restrict to these advisor ids (set by the page from the
    *  current user's data scope). Omitted/undefined = no ownership restriction. */
   agentIds?: string[]
+  /** Visibility cap (سقف ارزش فایل): a plain advisor only sees files whose value
+   *  is at or below this amount (set by their senior). Undefined = no cap. */
+  maxValue?: number
   page?: number
   perPage?: number
 }

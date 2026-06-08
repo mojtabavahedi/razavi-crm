@@ -17,7 +17,10 @@
     "maxArea": "حداکثر متراژ",
     "budgetMin": "حداقل بودجه",
     "budgetMax": "حداکثر بودجه",
-    "note": "توضیحات"
+    "note": "توضیحات",
+    "pastDealsCount": "تعداد معاملات قبلی",
+    "referrerName": "معرف",
+    "residence": "محل سکونت"
   },
   "sources": {
     "referral": "معرفی",
@@ -27,7 +30,9 @@
     "social": "شبکه‌های اجتماعی"
   },
   "stages": {
-    "contact": "تماس اولیه",
+    "registered": "مشتری ثبت‌شده",
+    "contact_owner": "تماس با مالک",
+    "contact_customer": "تماس با مشتری",
     "visit": "بازدید",
     "negotiate": "مذاکره",
     "contract": "قرارداد"
@@ -57,7 +62,9 @@
     "createTitle": "مشتری جدید",
     "editTitle": "ویرایش مشتری",
     "basicSection": "اطلاعات مشتری",
+    "historySection": "سوابق مشتری",
     "requirementSection": "نیاز مشتری",
+    "unassigned": "بدون مشاور",
     "regionsHint": "مناطق را با ویرگول جدا کنید",
     "submitCreate": "ثبت مشتری",
     "submitEdit": "ذخیره تغییرات",
@@ -72,6 +79,7 @@
     "createContract": "ثبت قرارداد",
     "details": "مشخصات",
     "contactInfo": "اطلاعات تماس",
+    "historyInfo": "سوابق مشتری",
     "requirementInfo": "نیاز مشتری",
     "assignedAgent": "مشاور مسئول",
     "source": "منبع آشنایی",

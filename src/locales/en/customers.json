@@ -17,7 +17,10 @@
     "maxArea": "Max. Area",
     "budgetMin": "Min. Budget",
     "budgetMax": "Max. Budget",
-    "note": "Notes"
+    "note": "Notes",
+    "pastDealsCount": "Previous deals",
+    "referrerName": "Referrer",
+    "residence": "Residence"
   },
   "sources": {
     "referral": "Referral",
@@ -27,7 +30,9 @@
     "social": "Social media"
   },
   "stages": {
-    "contact": "Initial contact",
+    "registered": "Registered customer",
+    "contact_owner": "Contact owner",
+    "contact_customer": "Contact customer",
     "visit": "Visit",
     "negotiate": "Negotiation",
     "contract": "Contract"
@@ -57,7 +62,9 @@
     "createTitle": "New Customer",
     "editTitle": "Edit Customer",
     "basicSection": "Customer details",
+    "historySection": "Customer history",
     "requirementSection": "Requirement",
+    "unassigned": "Unassigned",
     "regionsHint": "Separate districts with commas",
     "submitCreate": "Create",
     "submitEdit": "Save changes",
@@ -72,6 +79,7 @@
     "createContract": "Create contract",
     "details": "Details",
     "contactInfo": "Contact info",
+    "historyInfo": "Customer history",
     "requirementInfo": "Requirement",
     "assignedAgent": "Assigned advisor",
     "source": "Lead source",

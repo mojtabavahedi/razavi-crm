@@ -7,6 +7,7 @@ import {
   APPROVAL_STATUS,
   CONTRACT_STATUS,
   ROLE,
+  isFullAccessRole,
   type Role,
 } from '@/types/enums'
 import type { Customer } from '@/features/customers/types/customer.types'
@@ -36,16 +37,17 @@ export function canDecide(
   }
   if (
     approval.status === APPROVAL_STATUS.PENDING_ADMIN &&
-    viewer.role === ROLE.ADMIN
+    isFullAccessRole(viewer.role)
   ) {
     return true
   }
   return false
 }
 
-/** Visible to: admin (all), senior (their team + own submissions), agent (own). */
+/** Visible to: admin/legal (all), senior (their team + own submissions),
+ *  agent (own). */
 function visibleTo(approval: ContractApproval, viewer: ApprovalViewer): boolean {
-  if (viewer.role === ROLE.ADMIN) return true
+  if (isFullAccessRole(viewer.role)) return true
   if (viewer.role === ROLE.SENIOR) {
     return approval.seniorId === viewer.id || approval.agentId === viewer.id
   }
@@ -72,7 +74,7 @@ function applyFilters(
 
 /** Initial status for a new request given who moved the deal into contract. */
 function initialStatus(initiatorRole: Role, seniorId?: string) {
-  if (initiatorRole === ROLE.ADMIN) return APPROVAL_STATUS.APPROVED
+  if (isFullAccessRole(initiatorRole)) return APPROVAL_STATUS.APPROVED
   if (initiatorRole === ROLE.SENIOR) return APPROVAL_STATUS.PENDING_ADMIN
   // Regular agent → senior first (or straight to admin if they have no senior).
   return seniorId ? APPROVAL_STATUS.PENDING_SENIOR : APPROVAL_STATUS.PENDING_ADMIN

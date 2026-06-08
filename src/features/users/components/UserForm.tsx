@@ -72,6 +72,7 @@ export function UserForm({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<UserFormValues, unknown, UserPayload>({
     resolver: zodResolver(schema),
@@ -82,9 +83,17 @@ export function UserForm({
           phone: user.phone ?? '',
           role: user.role,
           status: user.status,
+          maxFileValue: user.maxFileValue,
         }
       : { role: lockedRole ?? ROLE.AGENT, status: USER_STATUS.ACTIVE },
   })
+
+  // The visibility cap (سقف ارزش فایل) only applies to a regular advisor.
+  const selectedRole = watch('role')
+  const numberField = {
+    setValueAs: (v: unknown) =>
+      v === '' || v == null ? undefined : Number(toLatinDigits(String(v))),
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -153,6 +162,22 @@ export function UserForm({
               </Select>
             </Field>
           </div>
+
+          {selectedRole === ROLE.AGENT && (
+            <Field
+              label={t('fields.maxFileValue')}
+              error={errors.maxFileValue?.message}
+            >
+              <Input
+                type="number"
+                inputMode="numeric"
+                {...register('maxFileValue', numberField)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('fields.maxFileValueHint')}
+              </p>
+            </Field>
+          )}
 
           <DialogFooter>
             <Button

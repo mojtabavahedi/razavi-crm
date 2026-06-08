@@ -29,6 +29,11 @@ export function createUserSchema(t: TFunction<'common'>) {
       .optional(),
     role: z.enum(roles, required),
     status: z.enum(statuses),
+    // Visibility cap (سقف ارزش فایل) for a regular advisor; blank → undefined.
+    maxFileValue: z.coerce
+      .number({ message: t('validation.positive') })
+      .nonnegative({ message: t('validation.positive') })
+      .optional(),
   })
 }
 

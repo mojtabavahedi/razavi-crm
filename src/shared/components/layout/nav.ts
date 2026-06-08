@@ -4,7 +4,6 @@ import {
   Users,
   Filter,
   FileText,
-  BadgeCheck,
   BarChart3,
   UserCog,
   Trash2,
@@ -29,8 +28,8 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/properties', labelKey: 'nav.properties', icon: Building2 },
   { to: '/customers', labelKey: 'nav.customers', icon: Users },
   { to: '/pipeline', labelKey: 'nav.pipeline', icon: Filter },
+  // «قراردادها» also hosts the «تأیید قراردادها» tab (merged menu).
   { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
-  { to: '/approvals', labelKey: 'nav.approvals', icon: BadgeCheck },
   {
     // Every advisor can see this page; ownership scoping limits a plain agent
     // to monitoring only their own removed leads.

@@ -3,7 +3,11 @@ import { USE_MOCK, mockDelay } from './mock'
 import { mockContracts } from './mock/contracts.mock'
 import { mockProperties } from './mock/properties.mock'
 import { mockAgents } from './mock/customers.mock'
-import { CONTRACT_STATUS, LISTING_STATUS } from '@/types/enums'
+import {
+  CONTRACT_STATUS,
+  LISTING_STATUS,
+  isRentLikeTransaction,
+} from '@/types/enums'
 import {
   computeCommission,
   SENIOR_OVERRIDE_SHARE,
@@ -27,7 +31,9 @@ function inRange(range: ReportRange): Contract[] {
 }
 
 function dealVolume(c: Contract): number {
-  return c.type === 'rent' ? (c.deposit ?? 0) + (c.rent ?? 0) : c.price ?? 0
+  return isRentLikeTransaction(c.type)
+    ? (c.deposit ?? 0) + (c.rent ?? 0)
+    : c.price ?? 0
 }
 
 /** The senior advisor managing a given advisor (from the org chart), if any. */

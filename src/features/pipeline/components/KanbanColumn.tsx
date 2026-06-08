@@ -2,7 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { useDroppable } from '@dnd-kit/core'
 import { cn } from '@/shared/utils/cn'
 import { toPersianDigits } from '@/shared/utils/persian'
-import { PIPELINE_STAGE, type PipelineStage } from '@/types/enums'
+import {
+  PIPELINE_STAGE,
+  stageProgress,
+  type PipelineStage,
+} from '@/types/enums'
 import type { Customer } from '@/features/customers/types/customer.types'
 import type { ContractApproval } from '@/features/approvals/types/approval.types'
 import { KanbanCard } from './KanbanCard'
@@ -31,14 +35,20 @@ export function KanbanColumn({
   // Cards in the contract column are settled deals — they can't be dragged back
   // to an earlier stage.
   const locked = stage === PIPELINE_STAGE.CONTRACT
+  const progress = stageProgress(stage)
+  const progressLabel =
+    i18n.language === 'fa' ? `${toPersianDigits(progress)}٪` : `${progress}%`
 
   return (
     <div className="flex min-w-[260px] flex-1 flex-col">
       <div className="mb-3 flex items-center justify-between gap-2 px-1">
         <h2 className="text-sm font-semibold">{t(`stages.${stage}`)}</h2>
-        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground">
-          {count}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-muted-foreground">{progressLabel}</span>
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground">
+            {count}
+          </span>
+        </div>
       </div>
 
       <div

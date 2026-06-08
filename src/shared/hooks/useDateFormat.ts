@@ -32,5 +32,20 @@ export function useDateFormat() {
     [locale],
   )
 
-  return { formatDate, formatDateTime }
+  /** Like `formatDateTime` but precise to the second — used by the activity log
+   *  which records the exact تاریخ، ساعت، دقیقه و ثانیه (requirement #12). */
+  const formatDateTimeSeconds = useCallback(
+    (date: Date | string | number) =>
+      new Intl.DateTimeFormat(locale, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(date instanceof Date ? date : new Date(date)),
+    [locale],
+  )
+
+  return { formatDate, formatDateTime, formatDateTimeSeconds }
 }

@@ -92,8 +92,8 @@ export function createContractSchema(
             message: t('validation.positive'),
           })
         }
-      } else if (val.type === TRANSACTION_TYPE.RENT) {
-        // The whole financial picture must be filled: both deposit and rent.
+      } else {
+        // Rent-like deals always need a deposit.
         if (!val.deposit || val.deposit <= 0) {
           ctx.addIssue({
             path: ['deposit'],
@@ -101,7 +101,12 @@ export function createContractSchema(
             message: t('validation.positive'),
           })
         }
-        if (!val.rent || val.rent <= 0) {
+        // A plain rent deal also needs a monthly rent; full mortgage (رهن کامل)
+        // has no monthly rent — the whole consideration is the deposit.
+        if (
+          val.type === TRANSACTION_TYPE.RENT &&
+          (!val.rent || val.rent <= 0)
+        ) {
           ctx.addIssue({
             path: ['rent'],
             code: z.ZodIssueCode.custom,

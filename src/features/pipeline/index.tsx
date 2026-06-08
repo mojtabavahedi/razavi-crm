@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Loader2 } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   DndContext,
   DragOverlay,
@@ -17,8 +18,13 @@ import { Label } from '@/shared/components/ui/label'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { useRoleAccess } from '@/shared/hooks/useRoleAccess'
 import { useDataScope } from '@/shared/hooks/useDataScope'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { useDisplayName } from '@/shared/hooks/useDisplayName'
+import { useDateFormat } from '@/shared/hooks/useDateFormat'
+import { customersService } from '@/services/customers.service'
 import {
   APPROVAL_STATUS,
+  INTERACTION_TYPE,
   PIPELINE_STAGE,
   PIPELINE_STAGES,
   ROLE,
@@ -29,8 +35,10 @@ import {
 import {
   useCustomers,
   useScopedAgents,
+  customerKeys,
 } from '@/features/customers/hooks/useCustomers'
 import { useCustomerMutation } from '@/features/customers/hooks/useCustomerMutation'
+import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import type { Customer } from '@/features/customers/types/customer.types'
 import { useApprovals } from '@/features/approvals/hooks/useApprovals'
 import { useApprovalMutation } from '@/features/approvals/hooks/useApprovalMutation'
@@ -42,6 +50,8 @@ import type { Contract } from '@/features/contracts/types/contract.types'
 import { KanbanColumn } from './components/KanbanColumn'
 import { KanbanCard } from './components/KanbanCard'
 import { DeleteLeadDialog } from './components/DeleteLeadDialog'
+import { VisitDetailsDialog } from './components/VisitDetailsDialog'
+import { StageNoteDialog } from './components/StageNoteDialog'
 
 type RoleFilter = '' | typeof ROLE.AGENT | typeof ROLE.SENIOR
 
@@ -49,7 +59,31 @@ export default function PipelinePage() {
   const { t } = useTranslation(['pipeline', 'users'])
   const { hasRole } = useRoleAccess()
   const { agentIds } = useDataScope()
+  const { user } = useAuth()
+  const viewerName = useDisplayName(user)
+  const { formatDate } = useDateFormat()
+  const qc = useQueryClient()
   const canFilterByAgent = hasRole(ROLE.SENIOR)
+
+  // Log a stage-move touch-point (visit details / stage note) against the
+  // customer, then refresh the lists + dashboard (requirements #11, #12).
+  const logInteraction = useMutation({
+    mutationFn: (vars: {
+      customer: Customer
+      type: (typeof INTERACTION_TYPE)[keyof typeof INTERACTION_TYPE]
+      body: string
+    }) =>
+      customersService.addInteraction(vars.customer.id, {
+        type: vars.type,
+        body: vars.body,
+        agentName: vars.customer.assignedAgentName || viewerName,
+        propertyId: '',
+      }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: customerKeys.all })
+      qc.invalidateQueries({ queryKey: dashboardKeys.all })
+    },
+  })
 
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('')
   const { data, isLoading } = useCustomers({
@@ -89,6 +123,14 @@ export default function PipelinePage() {
   const [pendingContract, setPendingContract] = useState<{
     customer: Customer
     prevStage: PipelineStage
+  } | null>(null)
+  // A move into the «بازدید» column awaiting the required visit date/time form.
+  const [visitTarget, setVisitTarget] = useState<Customer | null>(null)
+  // A move into any other (non-visit, non-contract) column awaiting an optional
+  // stage note before it's committed.
+  const [stageNoteTarget, setStageNoteTarget] = useState<{
+    customer: Customer
+    stage: PipelineStage
   } | null>(null)
   // Stage the contract-stage customer came from, so the card can be sent back
   // if the deal form is dismissed without registering the contract.
@@ -160,7 +202,46 @@ export default function PipelinePage() {
       return
     }
 
+    // Entering the «بازدید» column requires the exact visit date/time first.
+    if (stage === PIPELINE_STAGE.VISIT) {
+      setVisitTarget(customer)
+      return
+    }
+
+    // Any other column asks for an optional stage note before committing.
+    setStageNoteTarget({ customer, stage })
+  }
+
+  // Confirmed move into «بازدید»: record the visit details, then move.
+  const confirmVisit = (date: string, time: string) => {
+    if (!visitTarget) return
+    const customer = visitTarget
+    setVisitTarget(null)
+    moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.VISIT })
+    logInteraction.mutate({
+      customer,
+      type: INTERACTION_TYPE.VISIT,
+      body: t('visitForm.logBody', {
+        date: formatDate(date),
+        time,
+      }),
+    })
+  }
+
+  // Confirmed move into another column: move + log the (optional) stage note.
+  const confirmStageNote = (note: string) => {
+    if (!stageNoteTarget) return
+    const { customer, stage } = stageNoteTarget
+    setStageNoteTarget(null)
     moveStage.mutate({ id: customer.id, stage })
+    logInteraction.mutate({
+      customer,
+      type: INTERACTION_TYPE.NOTE,
+      body: t('stageNote.logBody', {
+        stage: t(`stages.${stage}`),
+        note: note ? `: ${note}` : '',
+      }),
+    })
   }
 
   // Confirmed move into the contract column: commit the stage change and open
@@ -306,6 +387,23 @@ export default function PipelinePage() {
         description={t('confirmContract.description')}
         confirmLabel={t('confirmContract.confirm')}
         onConfirm={confirmContractMove}
+      />
+
+      <VisitDetailsDialog
+        open={Boolean(visitTarget)}
+        onOpenChange={(o) => !o && setVisitTarget(null)}
+        onSubmit={confirmVisit}
+        pending={moveStage.isPending || logInteraction.isPending}
+      />
+
+      <StageNoteDialog
+        open={Boolean(stageNoteTarget)}
+        onOpenChange={(o) => !o && setStageNoteTarget(null)}
+        stageLabel={
+          stageNoteTarget ? t(`stages.${stageNoteTarget.stage}`) : ''
+        }
+        onSubmit={confirmStageNote}
+        pending={moveStage.isPending || logInteraction.isPending}
       />
     </div>
   )

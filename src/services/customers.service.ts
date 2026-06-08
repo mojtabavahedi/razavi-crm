@@ -95,8 +95,11 @@ export const customersService = {
       const created: Customer = {
         id: `c-${custSeq}`,
         createdAt: new Date().toISOString(),
-        assignedAgentName: agent?.name ?? '',
         ...payload,
+        // Unassigned (admin/legal-created) customers carry an empty owner until
+        // a manager allocates them later.
+        assignedAgentId: payload.assignedAgentId ?? '',
+        assignedAgentName: agent?.name ?? '',
         email: payload.email || undefined,
       }
       mockCustomers.unshift(created)
@@ -114,6 +117,8 @@ export const customersService = {
       const updated: Customer = {
         ...mockCustomers[idx],
         ...payload,
+        assignedAgentId:
+          payload.assignedAgentId ?? mockCustomers[idx].assignedAgentId,
         assignedAgentName: agent?.name ?? mockCustomers[idx].assignedAgentName,
         email: payload.email || undefined,
       }

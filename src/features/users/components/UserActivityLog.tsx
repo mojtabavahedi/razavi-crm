@@ -35,7 +35,7 @@ interface UserActivityLogProps {
 /** Dialog showing a single user's recent activity log (نمایش log فعالیت‌ها). */
 export function UserActivityLog({ user, onOpenChange }: UserActivityLogProps) {
   const { t } = useTranslation('users')
-  const { formatDateTime } = useDateFormat()
+  const { formatDateTimeSeconds } = useDateFormat()
   const { data: entries = [], isLoading } = useUserActivity(user?.id)
 
   return (
@@ -72,7 +72,7 @@ export function UserActivityLog({ user, onOpenChange }: UserActivityLogProps) {
                       )}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDateTime(entry.createdAt)}
+                      {formatDateTimeSeconds(entry.createdAt)}
                     </p>
                   </div>
                 </li>
