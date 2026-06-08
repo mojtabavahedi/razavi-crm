@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { customersService } from '@/services/customers.service'
+import { recordActivity } from '@/services/mock/users.mock'
 import { toast } from '@/shared/components/ui/toast'
-import type { PipelineStage } from '@/types/enums'
+import { ACTIVITY_ACTION, type PipelineStage } from '@/types/enums'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import type { CustomerPayload } from '../schemas/customer.schema'
 import type { Customer } from '../types/customer.types'
@@ -13,6 +15,8 @@ import { customerKeys } from './useCustomers'
 export function useCustomerMutation() {
   const qc = useQueryClient()
   const { t } = useTranslation('customers')
+  const { user } = useAuth()
+  const uid = user?.id ?? ''
   // The pipeline/funnel and today's follow-ups on the dashboard are derived
   // from customers, so refresh the dashboard alongside the customer lists.
   const invalidate = () => {
@@ -25,6 +29,12 @@ export function useCustomerMutation() {
   const create = useMutation({
     mutationFn: (payload: CustomerPayload) => customersService.create(payload),
     onSuccess: (created) => {
+      recordActivity({
+        userId: uid,
+        action: ACTIVITY_ACTION.CREATE,
+        entity: 'customer',
+        target: created.fullName,
+      })
       invalidate()
       toast({
         variant: 'success',
@@ -38,7 +48,13 @@ export function useCustomerMutation() {
   const update = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: CustomerPayload }) =>
       customersService.update(id, payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      recordActivity({
+        userId: uid,
+        action: ACTIVITY_ACTION.UPDATE,
+        entity: 'customer',
+        target: updated.fullName,
+      })
       invalidate()
       toast({ variant: 'success', title: t('form.updated') })
     },
@@ -48,6 +64,11 @@ export function useCustomerMutation() {
   const remove = useMutation({
     mutationFn: (id: string) => customersService.remove(id),
     onSuccess: () => {
+      recordActivity({
+        userId: uid,
+        action: ACTIVITY_ACTION.DELETE,
+        entity: 'customer',
+      })
       invalidate()
       toast({ variant: 'success', title: t('form.deleted') })
     },
@@ -59,6 +80,14 @@ export function useCustomerMutation() {
   const moveStage = useMutation({
     mutationFn: ({ id, stage }: { id: string; stage: PipelineStage }) =>
       customersService.updateStage(id, stage),
+    onSuccess: (updated, { stage }) => {
+      recordActivity({
+        userId: uid,
+        action: ACTIVITY_ACTION.UPDATE,
+        entity: 'customer',
+        target: `${updated.fullName} → ${t(`stages.${stage}`)}`,
+      })
+    },
     onMutate: async ({ id, stage }) => {
       await qc.cancelQueries({ queryKey: customerKeys.all })
       const snapshots = qc.getQueriesData<{ data: Customer[] }>({

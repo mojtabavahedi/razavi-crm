@@ -50,11 +50,17 @@
   "activity": {
     "title": "Activity Log",
     "empty": "No activity recorded",
+    "entities": {
+      "customer": "customer",
+      "property": "property file",
+      "contract": "contract",
+      "user": "user"
+    },
     "actions": {
       "login": "Signed in",
-      "create": "Created a record",
-      "update": "Updated a record",
-      "delete": "Deleted a record",
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted",
       "contract": "Created a contract"
     }
   }

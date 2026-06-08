@@ -16,9 +16,9 @@ import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
 import { cn } from '@/shared/utils/cn'
 import { useDateFormat } from '@/shared/hooks/useDateFormat'
-import { formatPriceUnit } from '@/shared/utils/formatters'
+import { formatPrice, formatPriceUnit } from '@/shared/utils/formatters'
 import { toPersianDigits } from '@/shared/utils/persian'
-import { useCustomer } from './hooks/useCustomers'
+import { useCustomer, useCustomerHistory } from './hooks/useCustomers'
 import { StageBadge } from './components/StageBadge'
 import { CustomerForm } from './components/CustomerForm'
 import { InteractionForm } from './components/InteractionForm'
@@ -127,9 +127,11 @@ function RequirementCard({ customer }: { customer: Customer }) {
 export default function CustomerProfilePage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { t, i18n } = useTranslation('customers')
+  const { t, i18n } = useTranslation(['customers', 'properties', 'contracts'])
   const { formatDate } = useDateFormat()
   const { data: customer, isLoading, isError } = useCustomer(id)
+
+  const { data: history } = useCustomerHistory(customer?.phone)
 
   const [tab, setTab] = useState<Tab>('interactions')
   const [editOpen, setEditOpen] = useState(false)
@@ -239,7 +241,8 @@ export default function CustomerProfilePage() {
 
           {(customer.pastDealsCount != null ||
             customer.referrerName ||
-            customer.residence) && (
+            customer.residence ||
+            customer.job) && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
@@ -247,6 +250,13 @@ export default function CustomerProfilePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2.5">
+                {customer.job && (
+                  <DetailRow
+                    icon={UserRound}
+                    label={t('fields.job')}
+                    value={customer.job}
+                  />
+                )}
                 {customer.pastDealsCount != null && (
                   <DetailRow
                     icon={CalendarClock}
@@ -272,6 +282,40 @@ export default function CustomerProfilePage() {
                     value={customer.residence}
                   />
                 )}
+              </CardContent>
+            </Card>
+          )}
+
+          {history && history.deals.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  {t('form.pastDealsTitle')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {history.deals.map((d) => (
+                  <div
+                    key={d.id}
+                    className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 text-sm last:border-0 last:pb-0"
+                  >
+                    <span>
+                      {d.propertyTitle}
+                      <span className="text-muted-foreground">
+                        {' '}
+                        ·{' '}
+                        {t(`transactionType.${d.transactionType}`, {
+                          ns: 'properties',
+                        })}{' '}
+                        · {formatDate(d.date)}
+                      </span>
+                    </span>
+                    <span className="font-medium" dir="ltr">
+                      {formatPrice(d.value, i18n.language)}{' '}
+                      {t('toman', { ns: 'contracts' })}
+                    </span>
+                  </div>
+                ))}
               </CardContent>
             </Card>
           )}

@@ -10,7 +10,20 @@ export const customerKeys = {
   detail: (id: string) => ['customers', 'detail', id] as const,
   interactions: (id: string) => ['customers', id, 'interactions'] as const,
   sms: (id: string) => ['customers', id, 'sms'] as const,
+  history: (phone: string) => ['customers', 'history', phone] as const,
   agents: ['agents'] as const,
+}
+
+/** Look up a returning customer's history by phone (for auto-fill). Disabled
+ *  until the phone looks complete (11 digits). */
+export function useCustomerHistory(phone: string | undefined) {
+  const ready = Boolean(phone && /^0?9\d{9}$/.test(phone))
+  return useQuery({
+    queryKey: customerKeys.history(phone ?? ''),
+    queryFn: () => customersService.lookupHistory(phone as string),
+    enabled: ready,
+    staleTime: 1000 * 60 * 5,
+  })
 }
 
 /** Fetch + cache the filtered customer list. */

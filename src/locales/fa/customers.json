@@ -20,7 +20,8 @@
     "note": "توضیحات",
     "pastDealsCount": "تعداد معاملات قبلی",
     "referrerName": "معرف",
-    "residence": "محل سکونت"
+    "residence": "محل سکونت",
+    "job": "شغل"
   },
   "sources": {
     "referral": "معرفی",
@@ -30,7 +31,8 @@
     "social": "شبکه‌های اجتماعی"
   },
   "stages": {
-    "registered": "مشتری ثبت‌شده",
+    "registered": "درخواست باز",
+    "matched_file": "فایل مناسب با مشتری",
     "contact_owner": "تماس با مالک",
     "contact_customer": "تماس با مشتری",
     "visit": "بازدید",
@@ -63,6 +65,8 @@
     "editTitle": "ویرایش مشتری",
     "basicSection": "اطلاعات مشتری",
     "historySection": "سوابق مشتری",
+    "historyFound": "مشتری قدیمی شناسایی شد: {{count}} معامله قبلی. اطلاعات به‌صورت خودکار پر شد.",
+    "pastDealsTitle": "معاملات قبلی",
     "requirementSection": "نیاز مشتری",
     "unassigned": "بدون مشاور",
     "regionsHint": "مناطق را با ویرگول جدا کنید",

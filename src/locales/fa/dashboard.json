@@ -26,6 +26,7 @@
     "openRequests_other": "{{count}} درخواست باز",
     "actions": {
       "registered": "بررسی و شروع پیگیری مشتری",
+      "matched_file": "یافتن فایل مناسب برای مشتری",
       "contact_owner": "تماس با مالک",
       "contact_customer": "تماس با مشتری",
       "visit": "هماهنگی و پیگیری بازدید",
@@ -49,6 +50,8 @@
     "agent": "مشاور",
     "activeFiles": "فایل آزاد",
     "deals": "معامله",
+    "dealsOfFiles": "معامله‌شده از کل فایل",
+    "dealsOfFilesValue": "{{deals}} از {{total}} فایل",
     "conversion": "نرخ تبدیل",
     "progress": "درصد پیشرفت",
     "expandHint": "برای دیدن جزئیات مراحل هر مشتری، روی مشاور کلیک کنید",
@@ -71,8 +74,7 @@
     "subtitle": "تعداد درخواست‌های باز هر مشاور",
     "openRequests_one": "{{count}} درخواست باز",
     "openRequests_other": "{{count}} درخواست باز",
-    "moveUp": "بالاتر",
-    "moveDown": "پایین‌تر",
+    "noPriority": "بدون اولویت",
     "empty": "درخواست بازی وجود ندارد"
   }
 }

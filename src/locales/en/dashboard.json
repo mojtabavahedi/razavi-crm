@@ -26,6 +26,7 @@
     "openRequests_other": "{{count}} open requests",
     "actions": {
       "registered": "Review & start follow-up",
+      "matched_file": "Find a suitable file",
       "contact_owner": "Contact the owner",
       "contact_customer": "Contact the customer",
       "visit": "Arrange & follow up visit",
@@ -49,6 +50,8 @@
     "agent": "Agent",
     "activeFiles": "Free files",
     "deals": "Deals",
+    "dealsOfFiles": "Deals of total files",
+    "dealsOfFilesValue": "{{deals}} of {{total}} files",
     "conversion": "Conversion",
     "progress": "Progress",
     "expandHint": "Click an advisor to see each customer's stage detail",
@@ -71,8 +74,7 @@
     "subtitle": "Open request count per advisor",
     "openRequests_one": "{{count}} open request",
     "openRequests_other": "{{count}} open requests",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
+    "noPriority": "No priority",
     "empty": "No open requests"
   }
 }

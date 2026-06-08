@@ -20,7 +20,8 @@
     "note": "Notes",
     "pastDealsCount": "Previous deals",
     "referrerName": "Referrer",
-    "residence": "Residence"
+    "residence": "Residence",
+    "job": "Job"
   },
   "sources": {
     "referral": "Referral",
@@ -30,7 +31,8 @@
     "social": "Social media"
   },
   "stages": {
-    "registered": "Registered customer",
+    "registered": "Open request",
+    "matched_file": "Matched file",
     "contact_owner": "Contact owner",
     "contact_customer": "Contact customer",
     "visit": "Visit",
@@ -63,6 +65,8 @@
     "editTitle": "Edit Customer",
     "basicSection": "Customer details",
     "historySection": "Customer history",
+    "historyFound": "Returning customer detected: {{count}} previous deal(s). Details auto-filled.",
+    "pastDealsTitle": "Previous deals",
     "requirementSection": "Requirement",
     "unassigned": "Unassigned",
     "regionsHint": "Separate districts with commas",

@@ -2,7 +2,8 @@
   "title": "Pipeline",
   "description": "Drag a customer card to move it between stages",
   "stages": {
-    "registered": "Registered customer",
+    "registered": "Open request",
+    "matched_file": "Matched file",
     "contact_owner": "Contact owner",
     "contact_customer": "Contact customer",
     "visit": "Visit",
@@ -26,6 +27,16 @@
     "time": "Visit time",
     "submit": "Save visit",
     "logBody": "Visit scheduled for {{date}} at {{time}}"
+  },
+  "findFile": {
+    "title": "Find a suitable file",
+    "description": "Suggested files for the customer's requirement. Select a file allocated to you, or request allocation otherwise. The card returns to the previous stage until a file is selected.",
+    "empty": "No suitable file found. Complete the customer's requirement.",
+    "match": "{{score}}% match",
+    "select": "Select file",
+    "request": "Request allocation",
+    "pending": "Awaiting allocation",
+    "waitingLabel": "Awaiting allocation"
   },
   "stageNote": {
     "title": "Stage note",

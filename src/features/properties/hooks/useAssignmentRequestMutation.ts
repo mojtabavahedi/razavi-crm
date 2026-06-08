@@ -5,9 +5,10 @@ import {
   type CreateAssignmentRequestInput,
 } from '@/services/assignmentRequests.service'
 import { toast } from '@/shared/components/ui/toast'
+import { recordActivity } from '@/services/mock/users.mock'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { useDisplayName } from '@/shared/hooks/useDisplayName'
-import { ROLE } from '@/types/enums'
+import { ACTIVITY_ACTION, ROLE } from '@/types/enums'
 import type { Property } from '../types/property.types'
 import { propertyKeys } from './useProperties'
 import { assignmentRequestKeys } from './useAssignmentRequests'
@@ -37,7 +38,13 @@ export function useAssignmentRequestMutation() {
         },
         note,
       } satisfies CreateAssignmentRequestInput),
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.UPDATE,
+        entity: 'property',
+        target: `${t('assignRequest.request')} — ${vars.property.code}`,
+      })
       invalidate()
       toast({ variant: 'success', title: t('assignRequest.sent') })
     },

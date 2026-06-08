@@ -50,11 +50,17 @@
   "activity": {
     "title": "گزارش فعالیت‌ها",
     "empty": "فعالیتی ثبت نشده است",
+    "entities": {
+      "customer": "مشتری",
+      "property": "فایل ملک",
+      "contract": "قرارداد",
+      "user": "کاربر"
+    },
     "actions": {
       "login": "ورود به سامانه",
-      "create": "ایجاد رکورد",
-      "update": "ویرایش رکورد",
-      "delete": "حذف رکورد",
+      "create": "ایجاد",
+      "update": "ویرایش",
+      "delete": "حذف",
       "contract": "ثبت قرارداد"
     }
   }

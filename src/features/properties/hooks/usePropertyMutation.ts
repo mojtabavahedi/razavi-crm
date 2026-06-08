@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { propertiesService } from '@/services/properties.service'
+import { recordActivity } from '@/services/mock/users.mock'
 import { toast } from '@/shared/components/ui/toast'
 import { useAuth } from '@/shared/hooks/useAuth'
+import { ACTIVITY_ACTION } from '@/types/enums'
 import type { PropertyPayload } from '../schemas/property.schema'
 import type { PropertyAssignment } from '../types/property.types'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
@@ -28,6 +30,12 @@ export function usePropertyMutation() {
     mutationFn: (payload: PropertyPayload) =>
       propertiesService.create(payload, user?.id),
     onSuccess: (created) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.CREATE,
+        entity: 'property',
+        target: `${created.code} — ${created.title}`,
+      })
       invalidate()
       toast({
         variant: 'success',
@@ -41,7 +49,13 @@ export function usePropertyMutation() {
   const update = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: PropertyPayload }) =>
       propertiesService.update(id, payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.UPDATE,
+        entity: 'property',
+        target: updated.code,
+      })
       invalidate()
       toast({ variant: 'success', title: t('form.updated') })
     },
@@ -51,6 +65,11 @@ export function usePropertyMutation() {
   const remove = useMutation({
     mutationFn: (id: string) => propertiesService.remove(id),
     onSuccess: () => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.DELETE,
+        entity: 'property',
+      })
       invalidate()
       toast({ variant: 'success', title: t('form.deleted') })
     },

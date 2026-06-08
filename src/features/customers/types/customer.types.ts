@@ -38,12 +38,48 @@ export interface Customer {
   assignedAgentName: string
   requirement: CustomerRequirement
   /** Comprehensive history (سابقه جامع): number of previous deals, the exact
-   *  referrer (معرف), and place of residence (محل سکونت). Shown on the profile. */
+   *  referrer (معرف), place of residence (محل سکونت) and job (شغل). Shown on the
+   *  profile. */
   pastDealsCount?: number
   referrerName?: string
   residence?: string
+  job?: string
+  /** The property file matched to this customer in the «فایل مناسب با مشتری»
+   *  stage of the funnel (#7). */
+  matchedPropertyId?: string
+  /** True while the matched file is only requested (تیکت تخصیص) and not yet
+   *  allocated — the card shows «در انتظار تخصیص» and can't advance. */
+  matchedPending?: boolean
+  /** Optional follow-up priority a supervisor sets for this customer's owning
+   *  advisor (فوری / متوسط / عادی). Undefined = unset (#13). */
+  followupPriority?: FollowupPriority
   createdAt: string
   lastContactAt?: string
+}
+
+/** Manual follow-up priority a supervisor assigns (auto-prioritization removed). */
+export type FollowupPriority = 'high' | 'medium' | 'low'
+
+/** One past deal of a returning customer (for the auto-filled history). */
+export interface PastDeal {
+  id: string
+  /** ISO date of the deal. */
+  date: string
+  transactionType: TransactionType
+  propertyTitle: string
+  /** Deal value in تومان. */
+  value: number
+}
+
+/** A returning customer's record in the agency's history, keyed by phone. When
+ *  a customer with this phone is registered again, the form auto-fills their
+ *  job/residence/past-deal info instead of asking the advisor to retype it. */
+export interface CustomerHistory {
+  phone: string
+  job?: string
+  residence?: string
+  pastDealsCount: number
+  deals: PastDeal[]
 }
 
 /** A logged touch-point with the customer (call / visit / note / meeting). */

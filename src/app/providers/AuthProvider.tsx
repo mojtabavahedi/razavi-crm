@@ -7,7 +7,8 @@ import {
   getToken,
   setToken,
 } from '@/services/token'
-import { ROLE_LEVEL, type Role } from '@/types/enums'
+import { ACTIVITY_ACTION, ROLE_LEVEL, type Role } from '@/types/enums'
+import { recordActivity } from '@/services/mock/users.mock'
 import type { LoginCredentials, User } from '@/types/auth.types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(nextToken)
     setTokenState(nextToken)
     setUser(nextUser)
+    // Record the sign-in so a supervisor sees it in the user's activity log (#12).
+    recordActivity({ userId: nextUser.id, action: ACTIVITY_ACTION.LOGIN })
   }, [])
 
   const hasRole = useCallback(

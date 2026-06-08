@@ -66,7 +66,11 @@ export function UserActivityLog({ user, onOpenChange }: UserActivityLogProps) {
                   </span>
                   <div className="flex-1">
                     <p className="text-sm">
-                      {t(`activity.actions.${entry.action}`)}
+                      {entry.entity
+                        ? `${t(`activity.actions.${entry.action}`)} ${t(
+                            `activity.entities.${entry.entity}`,
+                          )}`
+                        : t(`activity.actions.${entry.action}`)}
                       {entry.target && (
                         <span className="font-medium"> — {entry.target}</span>
                       )}

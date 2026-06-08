@@ -1,5 +1,11 @@
-import { ACTIVITY_ACTION, ROLE, USER_STATUS } from '@/types/enums'
+import {
+  ACTIVITY_ACTION,
+  ROLE,
+  USER_STATUS,
+  type ActivityAction,
+} from '@/types/enums'
 import type {
+  ActivityEntity,
   ActivityLogEntry,
   ManagedUser,
 } from '@/features/users/types/user.types'
@@ -74,6 +80,25 @@ export const mockUsers: ManagedUser[] = [
   },
 ]
 
+let activitySeq = 7000
+
+/** Record a precise-to-the-second activity entry (#12). No-op outside the mock
+ *  layer is irrelevant — this only feeds the in-memory log shown in «کاربران». */
+export function recordActivity(entry: {
+  userId: string
+  action: ActivityAction
+  entity?: ActivityEntity
+  target?: string
+}) {
+  if (!entry.userId) return
+  activitySeq += 1
+  mockActivity.unshift({
+    id: `l-${activitySeq}`,
+    createdAt: new Date().toISOString(),
+    ...entry,
+  })
+}
+
 /** Activity log entries keyed by user id. */
 export const mockActivity: ActivityLogEntry[] = [
   {
@@ -93,6 +118,7 @@ export const mockActivity: ActivityLogEntry[] = [
     id: 'l-3',
     userId: 'a-1',
     action: ACTIVITY_ACTION.UPDATE,
+    entity: 'customer',
     target: 'محمد رضایی',
     createdAt: '2026-05-30T12:01:00Z',
   },
@@ -113,7 +139,24 @@ export const mockActivity: ActivityLogEntry[] = [
     id: 'l-6',
     userId: 'a-3',
     action: ACTIVITY_ACTION.CREATE,
+    entity: 'property',
     target: 'آپارتمان ۱۵۰ متری بلوار فردوسی',
     createdAt: '2026-06-02T14:55:00Z',
+  },
+  {
+    id: 'l-7',
+    userId: 'a-1',
+    action: ACTIVITY_ACTION.CREATE,
+    entity: 'customer',
+    target: 'فاطمه احمدی',
+    createdAt: '2026-06-01T09:20:00Z',
+  },
+  {
+    id: 'l-8',
+    userId: 'a-3',
+    action: ACTIVITY_ACTION.DELETE,
+    entity: 'property',
+    target: 'مغازه ۴۰ متری بازار رضا',
+    createdAt: '2026-05-29T16:40:00Z',
   },
 ]

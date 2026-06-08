@@ -1,5 +1,5 @@
 {
-  "title": "بانک املاک",
+  "title": "ملک‌ها",
   "addProperty": "افزودن ملک",
   "editProperty": "ویرایش ملک",
   "count": "{{count}} ملک",
@@ -40,7 +40,7 @@
     "full_mortgage": "رهن کامل"
   },
   "status": {
-    "active": "فعال",
+    "active": "آزاد",
     "reserved": "رزرو",
     "sold": "فروخته‌شده",
     "archived": "بایگانی"

@@ -40,7 +40,7 @@
     "full_mortgage": "Full Mortgage"
   },
   "status": {
-    "active": "Active",
+    "active": "Available",
     "reserved": "Reserved",
     "sold": "Sold",
     "archived": "Archived"

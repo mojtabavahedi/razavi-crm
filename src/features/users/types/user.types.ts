@@ -21,11 +21,18 @@ export interface ManagedUser {
   maxFileValue?: number
 }
 
+/** The kind of object an activity touched, so the log can read e.g. «ایجاد
+ *  مشتری» / «حذف فایل ملک» instead of a generic «… رکورد». */
+export type ActivityEntity = 'customer' | 'property' | 'contract' | 'user'
+
 /** One entry in a user's activity log. */
 export interface ActivityLogEntry {
   id: string
   userId: string
   action: ActivityAction
+  /** What kind of object the action touched (drives the entity label). Omitted
+   *  for actions that need no object (e.g. login). */
+  entity?: ActivityEntity
   /** Human-readable object the action touched (e.g. contract number). */
   target?: string
   createdAt: string

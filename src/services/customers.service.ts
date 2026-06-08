@@ -4,6 +4,7 @@ import {
   isSeniorAgent,
   mockAgents,
   mockCustomers,
+  mockCustomerHistory,
   mockInteractions,
   mockSmsMessages,
 } from './mock/customers.mock'
@@ -13,9 +14,11 @@ import type {
   Agent,
   Customer,
   CustomerFilters,
+  CustomerHistory,
   Interaction,
   SmsMessage,
 } from '@/features/customers/types/customer.types'
+import { toLatinDigits } from '@/shared/utils/persian'
 import type {
   CustomerPayload,
 } from '@/features/customers/schemas/customer.schema'
@@ -139,6 +142,67 @@ export const customersService = {
     await client.delete(`/customers/${id}`)
   },
 
+  /** Link a property file to a customer in the «فایل مناسب» stage. `pending` is
+   *  true when the file was only requested (تیکت) and not yet allocated. */
+  async setMatchedProperty(
+    id: string,
+    propertyId: string | undefined,
+    pending: boolean,
+  ): Promise<Customer> {
+    if (USE_MOCK) {
+      const idx = mockCustomers.findIndex((c) => c.id === id)
+      if (idx === -1) throw new Error('Customer not found')
+      mockCustomers[idx] = {
+        ...mockCustomers[idx],
+        matchedPropertyId: propertyId,
+        matchedPending: pending,
+      }
+      return mockDelay(mockCustomers[idx])
+    }
+    const { data } = await client.patch<Customer>(`/customers/${id}/match`, {
+      propertyId,
+      pending,
+    })
+    return data
+  },
+
+  /** Clear the pending flag once the matched file's assignment is approved. */
+  async clearMatchedPending(propertyId: string, agentId: string): Promise<void> {
+    if (USE_MOCK) {
+      for (const c of mockCustomers) {
+        if (
+          c.matchedPropertyId === propertyId &&
+          c.assignedAgentId === agentId &&
+          c.matchedPending
+        ) {
+          c.matchedPending = false
+        }
+      }
+      await mockDelay(null)
+      return
+    }
+    await client.post(`/customers/match/approve`, { propertyId, agentId })
+  },
+
+  /** Set a manual follow-up priority a supervisor assigns to a customer (#13).
+   *  Passing undefined clears it. */
+  async setFollowupPriority(
+    id: string,
+    priority: Customer['followupPriority'],
+  ): Promise<Customer> {
+    if (USE_MOCK) {
+      const idx = mockCustomers.findIndex((c) => c.id === id)
+      if (idx === -1) throw new Error('Customer not found')
+      mockCustomers[idx] = { ...mockCustomers[idx], followupPriority: priority }
+      return mockDelay(mockCustomers[idx])
+    }
+    const { data } = await client.patch<Customer>(
+      `/customers/${id}/priority`,
+      { priority },
+    )
+    return data
+  },
+
   /** Move a customer to a new pipeline stage (Kanban drag & drop). */
   async updateStage(id: string, stage: PipelineStage): Promise<Customer> {
     if (USE_MOCK) {
@@ -150,6 +214,24 @@ export const customersService = {
     const { data } = await client.patch<Customer>(`/customers/${id}/stage`, {
       stage,
     })
+    return data
+  },
+
+  /** Look up a returning customer's history by phone (مشتری قدیمی). Returns null
+   *  when no prior record exists, so the form knows the customer is new. */
+  async lookupHistory(phone: string): Promise<CustomerHistory | null> {
+    const normalized = toLatinDigits(phone).trim()
+    if (USE_MOCK) {
+      const found =
+        mockCustomerHistory.find(
+          (h) => toLatinDigits(h.phone).trim() === normalized,
+        ) ?? null
+      return mockDelay(found)
+    }
+    const { data } = await client.get<CustomerHistory | null>(
+      `/customers/history`,
+      { params: { phone: normalized } },
+    )
     return data
   },
 

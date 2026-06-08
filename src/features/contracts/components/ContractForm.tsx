@@ -209,7 +209,7 @@ export function ContractForm({
   })
 
   const amountHint = (raw: unknown): string => {
-    const n = Number(raw)
+    const n = Number(toLatinDigits(String(raw ?? '')))
     return Number.isFinite(n) && n > 0 ? formatPriceUnit(n, i18n.language) : ''
   }
 
@@ -413,7 +413,6 @@ export function ContractForm({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={t('fields.deposit')} error={errors.deposit?.message}>
                   <Input
-                    type="number"
                     inputMode="numeric"
                     {...register('deposit', numberField)}
                   />
@@ -426,7 +425,6 @@ export function ContractForm({
                 {!isFullMortgage && (
                   <Field label={t('fields.rent')} error={errors.rent?.message}>
                     <Input
-                      type="number"
                       inputMode="numeric"
                       {...register('rent', numberField)}
                     />
@@ -441,7 +439,6 @@ export function ContractForm({
             ) : (
               <Field label={t('fields.price')} error={errors.price?.message}>
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('price', numberField)}
                 />
@@ -466,7 +463,6 @@ export function ContractForm({
                     name="commissionRate"
                     render={({ field }) => (
                       <Input
-                        type="number"
                         inputMode="decimal"
                         step="0.01"
                         dir="ltr"
@@ -496,7 +492,6 @@ export function ContractForm({
                     name="agentSharePercent"
                     render={({ field }) => (
                       <Input
-                        type="number"
                         inputMode="decimal"
                         step="1"
                         dir="ltr"

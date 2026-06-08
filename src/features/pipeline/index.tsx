@@ -40,6 +40,7 @@ import {
 import { useCustomerMutation } from '@/features/customers/hooks/useCustomerMutation'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import type { Customer } from '@/features/customers/types/customer.types'
+import { isRequirementComplete } from '@/features/customers/utils/matchProperties'
 import { useApprovals } from '@/features/approvals/hooks/useApprovals'
 import { useApprovalMutation } from '@/features/approvals/hooks/useApprovalMutation'
 import { ApprovalDetailDialog } from '@/features/approvals/components/ApprovalDetailDialog'
@@ -47,11 +48,16 @@ import type { ContractApproval } from '@/features/approvals/types/approval.types
 import { ContractForm } from '@/features/contracts/components/ContractForm'
 import type { ContractFormValues } from '@/features/contracts/schemas/contract.schema'
 import type { Contract } from '@/features/contracts/types/contract.types'
+import { useAssignmentRequests } from '@/features/properties/hooks/useAssignmentRequests'
+import { useAssignmentRequestMutation } from '@/features/properties/hooks/useAssignmentRequestMutation'
+import { useProperties } from '@/features/properties/hooks/useProperties'
+import type { Property } from '@/features/properties/types/property.types'
 import { KanbanColumn } from './components/KanbanColumn'
 import { KanbanCard } from './components/KanbanCard'
 import { DeleteLeadDialog } from './components/DeleteLeadDialog'
 import { VisitDetailsDialog } from './components/VisitDetailsDialog'
 import { StageNoteDialog } from './components/StageNoteDialog'
+import { FindFileDialog } from './components/FindFileDialog'
 
 type RoleFilter = '' | typeof ROLE.AGENT | typeof ROLE.SENIOR
 
@@ -91,8 +97,44 @@ export default function PipelinePage() {
     agentIds: agentIds ?? undefined,
   })
   const { data: agents = [] } = useScopedAgents()
+  // Property bank (all files) to resolve a card's matched file + owner (#7).
+  const { data: propertyData } = useProperties({ page: 1, perPage: 200 })
+  const propertyById = useMemo(() => {
+    const map = new Map<string, Property>()
+    for (const p of propertyData?.data ?? []) map.set(p.id, p)
+    return map
+  }, [propertyData])
   const { moveStage } = useCustomerMutation()
   const { create: createApproval } = useApprovalMutation()
+  const { create: createAssignment } = useAssignmentRequestMutation()
+  // Files the viewer already has an open assignment request for (so the
+  // find-file dialog can disable re-requesting them).
+  const { data: myAssignmentRequests = [] } = useAssignmentRequests()
+  const pendingPropertyIds = useMemo(() => {
+    const set = new Set<string>()
+    for (const r of myAssignmentRequests) {
+      if (r.status === 'open') set.add(r.propertyId)
+    }
+    return set
+  }, [myAssignmentRequests])
+
+  // Link a matched file to a customer (#7), then refresh the board.
+  const matchMutation = useMutation({
+    mutationFn: (vars: {
+      customerId: string
+      propertyId: string
+      pending: boolean
+    }) =>
+      customersService.setMatchedProperty(
+        vars.customerId,
+        vars.propertyId,
+        vars.pending,
+      ),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: customerKeys.all })
+      qc.invalidateQueries({ queryKey: dashboardKeys.all })
+    },
+  })
 
   // Senior advisors = those who manage at least one other advisor in scope.
   const seniorIds = useMemo(() => {
@@ -124,6 +166,8 @@ export default function PipelinePage() {
     customer: Customer
     prevStage: PipelineStage
   } | null>(null)
+  // A move into «فایل مناسب با مشتری» awaiting the find-file dialog.
+  const [matchTarget, setMatchTarget] = useState<Customer | null>(null)
   // A move into the «بازدید» column awaiting the required visit date/time form.
   const [visitTarget, setVisitTarget] = useState<Customer | null>(null)
   // A move into any other (non-visit, non-contract) column awaiting an optional
@@ -166,6 +210,11 @@ export default function PipelinePage() {
     const groups = {} as Record<PipelineStage, Customer[]>
     for (const stage of PIPELINE_STAGES) groups[stage] = []
     for (const c of customers) groups[c.stage]?.push(c)
+    // «درخواست باز» (registered) hides customers whose requirement isn't complete
+    // yet — a half-filled request shouldn't appear in the funnel (#6a).
+    groups[PIPELINE_STAGE.REGISTERED] = groups[
+      PIPELINE_STAGE.REGISTERED
+    ].filter((c) => isRequirementComplete(c.requirement))
     // The contract column shows only deals still awaiting approval; once a
     // contract is approved or rejected it drops off the board (it remains in
     // قراردادها). A card with no approval yet stays (it's mid-registration).
@@ -195,10 +244,32 @@ export default function PipelinePage() {
     // but guard here too in case a drop still fires).
     if (customer.stage === PIPELINE_STAGE.CONTRACT) return
 
+    // A customer whose matched file is still only requested (تیکت تخصیص) can't
+    // advance past «فایل مناسب» until the senior approves the allocation (#7).
+    const STAGE_ORDER = PIPELINE_STAGES.indexOf(stage)
+    const CUR_ORDER = PIPELINE_STAGES.indexOf(customer.stage)
+    if (
+      customer.matchedPending &&
+      customer.stage === PIPELINE_STAGE.MATCHED_FILE &&
+      STAGE_ORDER > CUR_ORDER
+    ) {
+      return
+    }
+
     // Reaching the contract stage is irreversible, so ask the user to confirm
     // before anything moves. The actual move + contract form happen on confirm.
     if (stage === PIPELINE_STAGE.CONTRACT) {
       setPendingContract({ customer, prevStage: customer.stage })
+      return
+    }
+
+    // Entering «فایل مناسب با مشتری» from «درخواست باز» opens the file finder;
+    // nothing moves until a file is selected/requested (#7).
+    if (
+      stage === PIPELINE_STAGE.MATCHED_FILE &&
+      customer.stage === PIPELINE_STAGE.REGISTERED
+    ) {
+      setMatchTarget(customer)
       return
     }
 
@@ -210,6 +281,33 @@ export default function PipelinePage() {
 
     // Any other column asks for an optional stage note before committing.
     setStageNoteTarget({ customer, stage })
+  }
+
+  // The advisor picked an already-allocated file → match it and advance.
+  const handleSelectFile = (property: Property) => {
+    if (!matchTarget) return
+    const customer = matchTarget
+    setMatchTarget(null)
+    matchMutation.mutate({
+      customerId: customer.id,
+      propertyId: property.id,
+      pending: false,
+    })
+    moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.MATCHED_FILE })
+  }
+
+  // The advisor requested allocation → park the customer on the file as pending.
+  const handleRequestFile = (property: Property) => {
+    if (!matchTarget) return
+    const customer = matchTarget
+    setMatchTarget(null)
+    createAssignment.mutate({ property })
+    matchMutation.mutate({
+      customerId: customer.id,
+      propertyId: property.id,
+      pending: true,
+    })
+    moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.MATCHED_FILE })
   }
 
   // Confirmed move into «بازدید»: record the visit details, then move.
@@ -342,6 +440,7 @@ export default function PipelinePage() {
                     : undefined
                 }
                 onViewApproval={setViewApproval}
+                propertyById={propertyById}
                 onDelete={
                   stage === PIPELINE_STAGE.CONTRACT
                     ? undefined
@@ -387,6 +486,14 @@ export default function PipelinePage() {
         description={t('confirmContract.description')}
         confirmLabel={t('confirmContract.confirm')}
         onConfirm={confirmContractMove}
+      />
+
+      <FindFileDialog
+        customer={matchTarget}
+        onSelect={handleSelectFile}
+        onRequestTicket={handleRequestFile}
+        onOpenChange={(o) => !o && setMatchTarget(null)}
+        pendingPropertyIds={pendingPropertyIds}
       />
 
       <VisitDetailsDialog

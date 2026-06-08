@@ -1,6 +1,7 @@
 import client from './api.client'
 import { USE_MOCK, mockDelay } from './mock'
 import { propertiesService } from './properties.service'
+import { customersService } from './customers.service'
 import { mockAssignmentRequests } from './mock/assignmentRequests.mock'
 import { managerOf } from './mock/customers.mock'
 import { ROLE, isFullAccessRole, type Role } from '@/types/enums'
@@ -92,6 +93,11 @@ export const assignmentRequestsService = {
       const req = mockAssignmentRequests[idx]
       if (action === 'approve') {
         await propertiesService.addAssignee(req.propertyId, req.requesterId)
+        // A customer parked on this file in «فایل مناسب» can now advance.
+        await customersService.clearMatchedPending(
+          req.propertyId,
+          req.requesterId,
+        )
       }
       const updated: AssignmentRequest = {
         ...req,

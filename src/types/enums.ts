@@ -90,7 +90,10 @@ export type LeadStage = (typeof LEAD_STAGE)[keyof typeof LEAD_STAGE]
  *  backend; order defines the left-to-right (RTL: right-to-left) column
  *  sequence. `registered` is where a freshly-registered customer lands. */
 export const PIPELINE_STAGE = {
+  /** «درخواست باز» — a freshly-registered (raw) customer awaiting a suitable file. */
   REGISTERED: 'registered',
+  /** «فایل مناسب با مشتری» — a suitable file has been found/assigned for them. */
+  MATCHED_FILE: 'matched_file',
   CONTACT_OWNER: 'contact_owner',
   CONTACT_CUSTOMER: 'contact_customer',
   VISIT: 'visit',
@@ -102,6 +105,7 @@ export type PipelineStage = (typeof PIPELINE_STAGE)[keyof typeof PIPELINE_STAGE]
 /** Ordered list of pipeline stages — drives the Kanban columns. */
 export const PIPELINE_STAGES: PipelineStage[] = [
   PIPELINE_STAGE.REGISTERED,
+  PIPELINE_STAGE.MATCHED_FILE,
   PIPELINE_STAGE.CONTACT_OWNER,
   PIPELINE_STAGE.CONTACT_CUSTOMER,
   PIPELINE_STAGE.VISIT,

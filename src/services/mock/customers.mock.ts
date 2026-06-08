@@ -9,6 +9,7 @@ import {
 import type {
   Agent,
   Customer,
+  CustomerHistory,
   Interaction,
   SmsMessage,
 } from '@/features/customers/types/customer.types'
@@ -174,6 +175,50 @@ export const mockCustomers: Customer[] = [
 ]
 
 /** Interactions keyed by customer id. */
+/** Agency-wide customer history keyed by phone (مشتریان قدیمی). When a customer
+ *  with one of these phones is registered, the form auto-fills their job /
+ *  residence / past-deal info. Includes a couple of seed customers' phones so
+ *  re-registering them demonstrates the auto-fill. */
+export const mockCustomerHistory: CustomerHistory[] = [
+  {
+    phone: '09151234567', // محمد رضایی (c-2001) — a returning customer
+    job: 'پزشک',
+    residence: 'مشهد، بلوار سجاد',
+    pastDealsCount: 2,
+    deals: [
+      {
+        id: 'pd-1',
+        date: '2024-08-12',
+        transactionType: TRANSACTION_TYPE.SALE,
+        propertyTitle: 'آپارتمان ۹۵ متری وکیل‌آباد',
+        value: 6_200_000_000,
+      },
+      {
+        id: 'pd-2',
+        date: '2025-11-03',
+        transactionType: TRANSACTION_TYPE.RENT,
+        propertyTitle: 'مغازه ۳۰ متری بلوار سجاد',
+        value: 900_000_000,
+      },
+    ],
+  },
+  {
+    phone: '09127778899',
+    job: 'مهندس عمران',
+    residence: 'مشهد، هاشمیه',
+    pastDealsCount: 1,
+    deals: [
+      {
+        id: 'pd-3',
+        date: '2025-02-20',
+        transactionType: TRANSACTION_TYPE.SALE,
+        propertyTitle: 'ویلا ۲۲۰ متری شاندیز',
+        value: 18_500_000_000,
+      },
+    ],
+  },
+]
+
 export const mockInteractions: Interaction[] = [
   {
     id: 'i-1',

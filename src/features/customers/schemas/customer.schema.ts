@@ -58,6 +58,7 @@ export function createCustomerSchema(t: TFunction<'common'>) {
       pastDealsCount: optionalInt,
       referrerName: z.string().optional(),
       residence: z.string().optional(),
+      job: z.string().optional(),
       requirement: z.object({
         transactionType: z.enum(transactionTypes).optional(),
         propertyType: z.enum(propertyTypes).optional(),

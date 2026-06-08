@@ -2,10 +2,20 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDraggable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
-import { Phone, UserRound, GripVertical, Eye, Trash2 } from 'lucide-react'
+import {
+  Phone,
+  UserRound,
+  GripVertical,
+  Eye,
+  Trash2,
+  Home,
+  Lock,
+} from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 import { formatPriceUnit } from '@/shared/utils/formatters'
+import { Badge } from '@/shared/components/ui/badge'
 import type { Customer } from '@/features/customers/types/customer.types'
+import type { Property } from '@/features/properties/types/property.types'
 import type { ContractApproval } from '@/features/approvals/types/approval.types'
 import { ApprovalStatusBadge } from '@/features/approvals/components/ApprovalStatusBadge'
 
@@ -21,6 +31,9 @@ interface KanbanCardProps {
   /** When true the card cannot be dragged (a deal that reached the contract
    *  column can no longer move back to earlier stages). */
   locked?: boolean
+  /** The property file matched to this customer (#7), if any — used to show the
+   *  file + owner once allocated, or an «در انتظار تخصیص» badge while pending. */
+  matchedProperty?: Property
 }
 
 /** A draggable customer card. The whole card is the drag handle; a click that
@@ -31,12 +44,14 @@ export function KanbanCard({
   onViewApproval,
   onDelete,
   locked = false,
+  matchedProperty,
 }: KanbanCardProps) {
   const { t, i18n } = useTranslation([
     'customers',
     'properties',
     'approvals',
     'leadDeletions',
+    'pipeline',
   ])
   const navigate = useNavigate()
   const { attributes, listeners, setNodeRef, transform, isDragging } =
@@ -100,6 +115,44 @@ export function KanbanCard({
           </p>
         )}
       </div>
+
+      {/* Matched file (#7): while only requested it shows «در انتظار تخصیص» and
+          the owner stays hidden; once allocated, the file + owner appear. */}
+      {customer.matchedPropertyId && (
+        <div className="mt-2 space-y-1 border-t pt-2 text-xs">
+          {customer.matchedPending ? (
+            <Badge variant="warning" className="gap-1">
+              <Lock className="h-3 w-3" />
+              {t('findFile.waitingLabel', { ns: 'pipeline' })}
+            </Badge>
+          ) : (
+            <>
+              <p className="flex items-center gap-1.5 text-foreground/80">
+                <Home className="h-3.5 w-3.5 shrink-0" />
+                {matchedProperty
+                  ? `${matchedProperty.code} — ${matchedProperty.title}`
+                  : t('findFile.select', { ns: 'pipeline' })}
+              </p>
+              {matchedProperty?.ownerName && (
+                <p className="flex items-center gap-1.5 text-muted-foreground">
+                  <UserRound className="h-3.5 w-3.5 shrink-0" />
+                  {t('owner.name', { ns: 'properties' })}:{' '}
+                  {matchedProperty.ownerName}
+                </p>
+              )}
+              {matchedProperty?.ownerPhone && (
+                <p
+                  className="flex items-center gap-1.5 text-muted-foreground"
+                  dir="ltr"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  {matchedProperty.ownerPhone}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {approval && (
         <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">

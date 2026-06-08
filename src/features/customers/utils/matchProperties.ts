@@ -18,6 +18,18 @@ const WEIGHTS = {
   rooms: 10,
 } as const
 
+/** A customer's requirement is "complete" once it carries enough to act on: a
+ *  deal type, a property type, at least one preferred region and a budget bound.
+ *  Used to keep half-filled requests out of the «درخواست باز» column (#6a). */
+export function isRequirementComplete(r: CustomerRequirement): boolean {
+  return Boolean(
+    r.transactionType &&
+      r.propertyType &&
+      r.regions.length > 0 &&
+      ((r.budgetMin ?? 0) > 0 || (r.budgetMax ?? 0) > 0),
+  )
+}
+
 const TOTAL = Object.values(WEIGHTS).reduce((a, b) => a + b, 0)
 
 /** The amount a budget compares against: sale price, or deposit (رهن) for rent. */

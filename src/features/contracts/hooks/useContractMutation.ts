@@ -1,7 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { contractsService } from '@/services/contracts.service'
+import { recordActivity } from '@/services/mock/users.mock'
 import { toast } from '@/shared/components/ui/toast'
+import { useAuth } from '@/shared/hooks/useAuth'
+import { ACTIVITY_ACTION } from '@/types/enums'
 import { propertyKeys } from '@/features/properties/hooks/useProperties'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import type { ContractPayload } from '../schemas/contract.schema'
@@ -12,6 +15,7 @@ import { contractKeys } from './useContracts'
 export function useContractMutation() {
   const qc = useQueryClient()
   const { t } = useTranslation('contracts')
+  const { user } = useAuth()
   // A contract's lifecycle drives the linked property's listing status, so
   // refresh the property bank alongside the contract list.
   const invalidate = () => {
@@ -26,6 +30,12 @@ export function useContractMutation() {
   const create = useMutation({
     mutationFn: (payload: ContractPayload) => contractsService.create(payload),
     onSuccess: (created) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.CONTRACT,
+        entity: 'contract',
+        target: created.number,
+      })
       invalidate()
       toast({
         variant: 'success',
@@ -39,7 +49,13 @@ export function useContractMutation() {
   const update = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: ContractPayload }) =>
       contractsService.update(id, payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.UPDATE,
+        entity: 'contract',
+        target: updated.number,
+      })
       invalidate()
       toast({ variant: 'success', title: t('form.updated') })
     },

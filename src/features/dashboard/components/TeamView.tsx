@@ -41,8 +41,7 @@ export function TeamView({ data }: TeamViewProps) {
         {/* Header row */}
         <div className="hidden grid-cols-12 gap-2 px-3 text-xs text-muted-foreground sm:grid">
           <span className="col-span-4">{t('team.agent')}</span>
-          <span className="col-span-2">{t('team.activeFiles')}</span>
-          <span className="col-span-2">{t('team.deals')}</span>
+          <span className="col-span-4">{t('team.dealsOfFiles')}</span>
           <span className="col-span-2">{t('team.conversion')}</span>
           <span className="col-span-2">{t('team.progress')}</span>
         </div>
@@ -64,11 +63,11 @@ export function TeamView({ data }: TeamViewProps) {
                   />
                   {member.name}
                 </span>
-                <span className="text-sm text-muted-foreground sm:col-span-2">
-                  {num(member.activeFiles)}
-                </span>
-                <span className="text-sm text-muted-foreground sm:col-span-2">
-                  {num(member.deals)}
+                <span className="col-span-2 text-sm text-muted-foreground sm:col-span-4">
+                  {t('team.dealsOfFilesValue', {
+                    deals: num(member.deals),
+                    total: num(member.totalFiles),
+                  })}
                 </span>
                 <span className="text-sm text-muted-foreground sm:col-span-2">
                   {conv(member.conversion)}

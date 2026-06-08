@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +32,10 @@ import {
   type CustomerPayload,
 } from '../schemas/customer.schema'
 import { useCustomerMutation } from '../hooks/useCustomerMutation'
-import { useScopedAgents } from '../hooks/useCustomers'
+import { useScopedAgents, useCustomerHistory } from '../hooks/useCustomers'
+import { formatPrice } from '@/shared/utils/formatters'
+import { useDateFormat } from '@/shared/hooks/useDateFormat'
+import { CUSTOMER_SOURCE as SRC } from '@/types/enums'
 import type { Customer } from '../types/customer.types'
 
 interface CustomerFormProps {
@@ -112,6 +115,7 @@ export function CustomerForm({
     handleSubmit,
     control,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<CustomerFormValues, unknown, CustomerPayload>({
     resolver: zodResolver(schema),
@@ -145,9 +149,30 @@ export function CustomerForm({
   })
 
   const amountHint = (raw: unknown): string => {
-    const n = Number(raw)
+    const n = Number(toLatinDigits(String(raw ?? '')))
     return Number.isFinite(n) && n > 0 ? formatPriceUnit(n, i18n.language) : ''
   }
+
+  // Returning-customer auto-fill (#2/#3): once a complete phone is entered, look
+  // up the agency history. If the customer has prior deals, their job/residence/
+  // deal info are filled automatically and shown read-only. Referrer is asked
+  // only when the lead source is «معرفی».
+  const { formatDate } = useDateFormat()
+  const phone = watch('phone')
+  const source = watch('source')
+  const normalizedPhone = toLatinDigits(String(phone ?? '')).trim()
+  const { data: history } = useCustomerHistory(
+    isEdit ? undefined : normalizedPhone,
+  )
+  const hasHistory = Boolean(history && history.pastDealsCount > 0)
+  const showReferrer = source === SRC.REFERRAL
+
+  useEffect(() => {
+    if (isEdit || !history) return
+    setValue('pastDealsCount', history.pastDealsCount)
+    if (history.job) setValue('job', history.job)
+    if (history.residence) setValue('residence', history.residence)
+  }, [history, isEdit, setValue])
 
   /** Register options for an optional number input: a blank value becomes
    *  `undefined` (not 0) so unset bounds don't skew Smart Matching or display. */
@@ -256,24 +281,68 @@ export function CustomerForm({
               {t('form.historySection')}
             </h3>
 
+            {hasHistory && (
+              <p className="rounded-md bg-emerald-500/10 p-2 text-xs text-emerald-700">
+                {t('form.historyFound', { count: history!.pastDealsCount })}
+              </p>
+            )}
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field
-                label={t('fields.pastDealsCount')}
-                error={errors.pastDealsCount?.message}
-              >
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  {...register('pastDealsCount', numberField)}
-                />
-              </Field>
-              <Field label={t('fields.referrerName')}>
-                <Input {...register('referrerName')} />
+              <Field label={t('fields.job')}>
+                <Input {...register('job')} readOnly={hasHistory} />
               </Field>
               <Field label={t('fields.residence')}>
-                <Input {...register('residence')} />
+                <Input {...register('residence')} readOnly={hasHistory} />
               </Field>
+              {showReferrer && (
+                <Field label={t('fields.referrerName')}>
+                  <Input {...register('referrerName')} />
+                </Field>
+              )}
+              {hasHistory && (
+                <Field
+                  label={t('fields.pastDealsCount')}
+                  error={errors.pastDealsCount?.message}
+                >
+                  <Input
+                    inputMode="numeric"
+                    readOnly
+                    {...register('pastDealsCount', numberField)}
+                  />
+                </Field>
+              )}
             </div>
+
+            {hasHistory && history!.deals.length > 0 && (
+              <div className="space-y-1.5 rounded-md border p-3">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t('form.pastDealsTitle')}
+                </p>
+                <ul className="space-y-1.5">
+                  {history!.deals.map((d) => (
+                    <li
+                      key={d.id}
+                      className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                    >
+                      <span>
+                        {d.propertyTitle}
+                        <span className="text-muted-foreground">
+                          {' '}
+                          ·{' '}
+                          {t(`transactionType.${d.transactionType}`, {
+                            ns: 'properties',
+                          })}{' '}
+                          · {formatDate(d.date)}
+                        </span>
+                      </span>
+                      <span className="font-medium" dir="ltr">
+                        {formatPrice(d.value, i18n.language)} {t('toman', { ns: 'contracts' })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </section>
 
           <section className="space-y-4">
@@ -327,7 +396,6 @@ export function CustomerForm({
                 error={errors.requirement?.minRooms?.message}
               >
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('requirement.minRooms', numberField)}
                 />
@@ -337,7 +405,6 @@ export function CustomerForm({
                 error={errors.requirement?.minArea?.message}
               >
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('requirement.minArea', numberField)}
                 />
@@ -347,7 +414,6 @@ export function CustomerForm({
                 error={errors.requirement?.maxArea?.message}
               >
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('requirement.maxArea', numberField)}
                 />
@@ -360,7 +426,6 @@ export function CustomerForm({
                 error={errors.requirement?.budgetMin?.message}
               >
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('requirement.budgetMin', numberField)}
                 />
@@ -375,7 +440,6 @@ export function CustomerForm({
                 error={errors.requirement?.budgetMax?.message}
               >
                 <Input
-                  type="number"
                   inputMode="numeric"
                   {...register('requirement.budgetMax', numberField)}
                 />

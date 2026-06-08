@@ -176,6 +176,27 @@ export const mockProperties: Property[] = [
     location: { lat: 36.299, lng: 59.585 },
     createdAt: '2026-06-01T09:00:00Z',
   },
+  {
+    // A free file no advisor works on yet (تخصیص‌نیافته/آزاد) — visible to all,
+    // owner details hidden until it's allocated to someone.
+    id: 'p-1009',
+    code: 'RZ-1009',
+    title: 'آپارتمان ۸۵ متری قاسم‌آباد',
+    description: 'دو خوابه، نوساز، بدون مشاور — فایل آزاد',
+    ownerName: 'رضا قاسمی',
+    ownerPhone: '09151110099',
+    price: 4_200_000_000,
+    area: 85,
+    rooms: 2,
+    propertyType: PROPERTY_TYPE.APARTMENT,
+    documentStatus: DOCUMENT_STATUS.SINGLE_PAGE,
+    transactionType: TRANSACTION_TYPE.SALE,
+    status: LISTING_STATUS.ACTIVE,
+    region: 'قاسم‌آباد',
+    address: 'مشهد، قاسم‌آباد، بلوار اندیشه',
+    location: { lat: 36.355, lng: 59.49 },
+    createdAt: '2026-06-05T10:00:00Z',
+  },
 ]
 
 /** Approximate nearby points of interest, keyed loosely by region for the map. */

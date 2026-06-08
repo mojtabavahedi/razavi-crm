@@ -30,6 +30,7 @@ import { usePropertyMutation } from '../hooks/usePropertyMutation'
 import { REGIONS } from '../constants'
 import { PropertyMap, reverseGeocode } from './PropertyMap'
 import { formatPriceUnit } from '@/shared/utils/formatters'
+import { toLatinDigits } from '@/shared/utils/persian'
 import type { GeoPoint, Property } from '../types/property.types'
 
 interface PropertyFormProps {
@@ -108,8 +109,16 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
 
   /** Live "۳ میلیارد تومان" hint shown under the amount inputs as the user types. */
   const amountHint = (raw: unknown): string => {
-    const n = Number(raw)
+    // Normalize Persian/Arabic digits first so the hint also shows while typing
+    // with a Persian keyboard (#4).
+    const n = Number(toLatinDigits(String(raw ?? '')))
     return Number.isFinite(n) && n > 0 ? formatPriceUnit(n, i18n.language) : ''
+  }
+
+  // Register options for numeric inputs: normalize Persian/Arabic digits to Latin
+  // at the register layer so a Persian keyboard works and Zod can coerce (#4).
+  const numField = {
+    setValueAs: (v: unknown) => toLatinDigits(String(v ?? '')),
   }
 
   /** Read a chosen image file into a data URL so it can be stored on the file
@@ -273,9 +282,8 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
                   error={errors.deposit?.message}
                 >
                   <Input
-                    type="number"
                     inputMode="numeric"
-                    {...register('deposit')}
+                    {...register('deposit', numField)}
                   />
                   {amountHint(watch('deposit')) && (
                     <p className="text-xs text-muted-foreground">
@@ -286,9 +294,8 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
 
                 <Field label={t('fields.rent')} error={errors.rent?.message}>
                   <Input
-                    type="number"
                     inputMode="numeric"
-                    {...register('rent')}
+                    {...register('rent', numField)}
                   />
                   {amountHint(watch('rent')) && (
                     <p className="text-xs text-muted-foreground">
@@ -300,9 +307,8 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
             ) : (
               <Field label={t('fields.price')} error={errors.price?.message}>
                 <Input
-                  type="number"
                   inputMode="numeric"
-                  {...register('price')}
+                  {...register('price', numField)}
                 />
                 {amountHint(watch('price')) && (
                   <p className="text-xs text-muted-foreground">
@@ -313,11 +319,11 @@ export function PropertyForm({ open, onOpenChange, property }: PropertyFormProps
             )}
 
             <Field label={t('fields.area')} error={errors.area?.message}>
-              <Input type="number" inputMode="numeric" {...register('area')} />
+              <Input inputMode="numeric" {...register('area', numField)} />
             </Field>
 
             <Field label={t('fields.rooms')} error={errors.rooms?.message}>
-              <Input type="number" inputMode="numeric" {...register('rooms')} />
+              <Input inputMode="numeric" {...register('rooms', numField)} />
             </Field>
 
             <Field label={t('fields.region')} error={errors.region?.message}>

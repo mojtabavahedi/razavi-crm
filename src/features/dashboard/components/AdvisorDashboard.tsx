@@ -37,7 +37,6 @@ export function AdvisorDashboard({ data }: AdvisorDashboardProps) {
   const num = (n: number) => (fa ? toPersianDigits(n) : String(n))
 
   const visits = data.funnel.find((s) => s.key === 'visits')?.value ?? 0
-  const leads = data.funnel.find((s) => s.key === 'leads')?.value ?? 0
   const deals = data.funnel.find((s) => s.key === 'deals')?.value ?? 0
 
   return (
@@ -48,7 +47,11 @@ export function AdvisorDashboard({ data }: AdvisorDashboardProps) {
           value={num(data.activeFiles)}
           icon={Building2}
         />
-        <StatCard label={t('stats.openLeads')} value={num(leads)} icon={Users} />
+        <StatCard
+          label={t('stats.openLeads')}
+          value={num(data.openRequests)}
+          icon={Users}
+        />
         <StatCard label={t('stats.todayVisits')} value={num(visits)} icon={CalendarCheck} />
         <StatCard label={t('stats.monthlyContracts')} value={num(deals)} icon={FileText} />
       </div>

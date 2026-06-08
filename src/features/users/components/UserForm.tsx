@@ -16,6 +16,7 @@ import { Label } from '@/shared/components/ui/label'
 import { Button } from '@/shared/components/ui/button'
 import { ROLE, USER_STATUS, type Role } from '@/types/enums'
 import { toLatinDigits } from '@/shared/utils/persian'
+import { formatPriceUnit } from '@/shared/utils/formatters'
 import {
   createUserSchema,
   type UserFormValues,
@@ -60,7 +61,7 @@ export function UserForm({
   lockedRole,
   managerId,
 }: UserFormProps) {
-  const { t } = useTranslation('users')
+  const { t, i18n } = useTranslation('users')
   const { t: tCommon } = useTranslation('common')
   const { create, update } = useUserMutation()
   const isEdit = Boolean(user)
@@ -94,6 +95,13 @@ export function UserForm({
     setValueAs: (v: unknown) =>
       v === '' || v == null ? undefined : Number(toLatinDigits(String(v))),
   }
+  // Live "۳ میلیارد تومان" hint under the cap field — works for Persian and
+  // English digits alike (#18).
+  const capHint = (raw: unknown): string => {
+    const n = Number(toLatinDigits(String(raw ?? '')))
+    return Number.isFinite(n) && n > 0 ? formatPriceUnit(n, i18n.language) : ''
+  }
+  const capValue = watch('maxFileValue')
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -169,10 +177,14 @@ export function UserForm({
               error={errors.maxFileValue?.message}
             >
               <Input
-                type="number"
                 inputMode="numeric"
                 {...register('maxFileValue', numberField)}
               />
+              {capHint(capValue) && (
+                <p className="text-xs font-medium text-muted-foreground">
+                  {capHint(capValue)}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground">
                 {t('fields.maxFileValueHint')}
               </p>

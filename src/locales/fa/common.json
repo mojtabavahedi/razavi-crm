@@ -5,9 +5,9 @@
   },
   "nav": {
     "dashboard": "داشبورد",
-    "properties": "املاک",
+    "properties": "ملک‌ها",
     "customers": "مشتریان",
-    "pipeline": "قیف فروش",
+    "pipeline": "فرایند فروش",
     "contracts": "قراردادها",
     "approvals": "تأییدات قرارداد",
     "leadDeletions": "نظارت بر حذف‌ها",

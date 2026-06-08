@@ -8,6 +8,7 @@ import {
   type PipelineStage,
 } from '@/types/enums'
 import type { Customer } from '@/features/customers/types/customer.types'
+import type { Property } from '@/features/properties/types/property.types'
 import type { ContractApproval } from '@/features/approvals/types/approval.types'
 import { KanbanCard } from './KanbanCard'
 
@@ -19,6 +20,8 @@ interface KanbanColumnProps {
   onViewApproval?: (approval: ContractApproval) => void
   /** Remove a lead with a recorded reason (early stages only). */
   onDelete?: (customer: Customer) => void
+  /** Property bank keyed by id — to show a card's matched file + owner (#7). */
+  propertyById?: Map<string, Property>
 }
 
 export function KanbanColumn({
@@ -27,6 +30,7 @@ export function KanbanColumn({
   approvalsByCustomer,
   onViewApproval,
   onDelete,
+  propertyById,
 }: KanbanColumnProps) {
   const { t, i18n } = useTranslation('pipeline')
   const { setNodeRef, isOver } = useDroppable({ id: stage })
@@ -71,6 +75,11 @@ export function KanbanColumn({
               onViewApproval={onViewApproval}
               onDelete={onDelete}
               locked={locked}
+              matchedProperty={
+                customer.matchedPropertyId
+                  ? propertyById?.get(customer.matchedPropertyId)
+                  : undefined
+              }
             />
           ))
         )}
