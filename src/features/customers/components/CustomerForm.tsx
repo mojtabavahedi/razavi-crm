@@ -182,6 +182,12 @@ export function CustomerForm({
     setValueAs: (v: unknown) =>
       v === '' || v == null ? undefined : Number(toLatinDigits(String(v))),
   }
+  // Optional enum <Select>s send '' when blank, which fails `z.enum(...).optional()`
+  // (it allows undefined, not ''). Map '' → undefined so a «ثبت اولیه» customer
+  // can be saved without choosing a requirement (#9).
+  const emptyToUndef = {
+    setValueAs: (v: unknown) => (v ? String(v) : undefined),
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -355,7 +361,7 @@ export function CustomerForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={t('fields.transactionType')}>
-                <Select {...register('requirement.transactionType')}>
+                <Select {...register('requirement.transactionType', emptyToUndef)}>
                   <option value="">{t('profile.anyType')}</option>
                   {Object.values(TRANSACTION_TYPE).map((tr) => (
                     <option key={tr} value={tr}>
@@ -366,7 +372,7 @@ export function CustomerForm({
               </Field>
 
               <Field label={t('fields.propertyType')}>
-                <Select {...register('requirement.propertyType')}>
+                <Select {...register('requirement.propertyType', emptyToUndef)}>
                   <option value="">{t('profile.anyType')}</option>
                   {Object.values(PROPERTY_TYPE).map((tp) => (
                     <option key={tp} value={tp}>

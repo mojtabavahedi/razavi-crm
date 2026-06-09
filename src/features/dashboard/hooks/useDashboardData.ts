@@ -6,11 +6,15 @@ import {
   CONTRACT_STATUS,
   LISTING_STATUS,
   PIPELINE_STAGE,
+  ROLE,
+  isFullAccessRole,
   isFunnelStage,
   isRentLikeTransaction,
   stageProgress,
   type PipelineStage,
+  type Role,
 } from '@/types/enums'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { isRequirementComplete } from '@/features/customers/utils/matchProperties'
 import { computeCommission } from '@/features/contracts/utils/commission'
 import { mockContracts } from '@/services/mock/contracts.mock'
@@ -218,12 +222,40 @@ export interface DashboardRange {
 /** Build the dashboard bundle from the live mock data, restricted to the
  *  current user's scope (`agentIds === null` → unrestricted / admin). An
  *  optional `range` narrows the office KPIs (شاخص‌های کل دفتر) by signing date. */
+interface DashboardViewer {
+  role: Role
+  id: string
+}
+
 function buildDashboard(
   agentIds: string[] | null,
+  viewer: DashboardViewer | null,
   range?: DashboardRange,
 ): DashboardData {
   const inScope = (id: string | undefined) =>
     agentIds === null || (id != null && agentIds.includes(id))
+
+  // Files the viewer SEES in their «ملک‌ها» section (drives the «ملک‌های فعال»
+  // stat and the «ملک آزاد» count so the dashboard matches the funnel #4/#5):
+  // full access + a plain agent see all; a senior is scoped to own + team. An
+  // agent's value cap applies.
+  const fullAccess = viewer ? isFullAccessRole(viewer.role) : true
+  const isAgent = viewer?.role === ROLE.AGENT
+  const cap = isAgent
+    ? mockAgents.find((a) => a.id === viewer?.id)?.maxFileValue
+    : undefined
+  const visibleProperties = mockProperties.filter((p) => {
+    if (cap != null) {
+      const value = p.price || (p.deposit ?? 0) + (p.rent ?? 0)
+      if (value > cap) return false
+    }
+    if (fullAccess || isAgent) return true
+    if (p.assignedToAll) return true
+    const owners = new Set<string>()
+    if (p.agentId) owners.add(p.agentId)
+    for (const id of p.assignedAgentIds ?? []) owners.add(id)
+    return (agentIds ?? []).some((id) => owners.has(id))
+  })
 
   // Pre-funnel «ثبت اولیه» registrations are excluded from the funnel, reminders
   // and follow-ups — they only enter once moved into «درخواست باز».
@@ -262,26 +294,36 @@ function buildDashboard(
     (c) => c.stage === PIPELINE_STAGE.CONTRACT,
   ).length
 
-  const funnel: FunnelStage[] = [
-    { key: 'leads', value: customers.length },
-    { key: 'visits', value: reachedVisit },
-    { key: 'offers', value: reachedOffer },
-    { key: 'deals', value: reachedDeal },
-  ]
+  // The funnel's first bar («درخواست‌های باز») matches the open-request column
+  // count, computed below, so the chart and the board agree (#6).
 
-  const activeFiles = properties.filter(
+  // «ملک‌های فعال» stat = active files the viewer sees in «ملک‌ها» (#4).
+  const activeFiles = visibleProperties.filter(
     (p) => p.status === LISTING_STATUS.ACTIVE,
   ).length
 
   // «درخواست‌های باز» = exactly what the «درخواست باز» column shows: raw
-  // (registered) customers with a complete requirement + free (active) files
-  // (#2/#20). Half-filled requests are excluded (they're hidden from the column).
+  // (registered) customers with a complete requirement + free (active, unmatched)
+  // files (#5). Half-filled requests are hidden from the column too.
+  const matchedIds = new Set(
+    customers.map((c) => c.matchedPropertyId).filter(Boolean) as string[],
+  )
+  const freeFilesCount = visibleProperties.filter(
+    (p) => p.status === LISTING_STATUS.ACTIVE && !matchedIds.has(p.id),
+  ).length
   const rawCustomers = customers.filter(
     (c) =>
       c.stage === PIPELINE_STAGE.REGISTERED &&
       isRequirementComplete(c.requirement),
   ).length
-  const openRequests = rawCustomers + activeFiles
+  const openRequests = rawCustomers + freeFilesCount
+
+  const funnel: FunnelStage[] = [
+    { key: 'leads', value: openRequests },
+    { key: 'visits', value: reachedVisit },
+    { key: 'offers', value: reachedOffer },
+    { key: 'deals', value: reachedDeal },
+  ]
 
   // Monthly listings (by createdAt) vs. signed contracts (by signedAt).
   const buckets = new Map<string, { files: number; contracts: number }>()
@@ -371,10 +413,12 @@ export const dashboardKeys = {
 
 export function useDashboardData(range?: DashboardRange) {
   const { agentIds } = useDataScope()
+  const { user } = useAuth()
+  const viewer = user ? { role: user.role, id: user.id } : null
   return useQuery({
-    queryKey: [...dashboardKeys.all, agentIds, range?.from, range?.to],
+    queryKey: [...dashboardKeys.all, agentIds, user?.id, range?.from, range?.to],
     queryFn: async () => {
-      if (USE_MOCK) return mockDelay(buildDashboard(agentIds, range))
+      if (USE_MOCK) return mockDelay(buildDashboard(agentIds, viewer, range))
       const { data } = await client.get<DashboardData>('/dashboard', {
         params: {
           agentIds: agentIds ?? undefined,

@@ -233,15 +233,53 @@ export default function PipelinePage() {
     return groups
   }, [customers, approvalsByCustomer])
 
-  // «ملک آزاد» sub-column: active files not already matched to a customer.
+  const isPlainAgent = user?.role === ROLE.AGENT
+  // A plain advisor's own value cap (سقف ارزش فایل) limits what they see, mirroring
+  // the «ملک‌ها» page.
+  const agentCap = useMemo(
+    () =>
+      isPlainAgent
+        ? agents.find((a) => a.id === user?.id)?.maxFileValue
+        : undefined,
+    [isPlainAgent, agents, user?.id],
+  )
+
+  // «ملک آزاد» sub-column: active files (وضعیت آزاد) the viewer can see in their
+  // «ملک‌ها» section, not already matched to a customer (#1). Senior/admin are
+  // scoped to their files/team; an agent sees all active files (capped).
   const freeFiles = useMemo(() => {
     const matched = new Set(
       customers.map((c) => c.matchedPropertyId).filter(Boolean) as string[],
     )
-    return (propertyData?.data ?? []).filter(
-      (p) => p.status === LISTING_STATUS.ACTIVE && !matched.has(p.id),
-    )
-  }, [propertyData, customers])
+    const fullAccess = !!user && isFullAccessRole(user.role)
+    return (propertyData?.data ?? []).filter((p) => {
+      if (p.status !== LISTING_STATUS.ACTIVE || matched.has(p.id)) return false
+      // Value cap for a plain agent.
+      if (agentCap != null) {
+        const value = p.price || (p.deposit ?? 0) + (p.rent ?? 0)
+        if (value > agentCap) return false
+      }
+      // Visibility: full access + agents see all; a senior is scoped to their
+      // own + team files.
+      if (fullAccess || isPlainAgent) return true
+      if (p.assignedToAll) return true
+      const owners = new Set<string>()
+      if (p.agentId) owners.add(p.agentId)
+      for (const id of p.assignedAgentIds ?? []) owners.add(id)
+      return (agentIds ?? []).some((id) => owners.has(id))
+    })
+  }, [propertyData, customers, user, isPlainAgent, agentCap, agentIds])
+
+  // Is a file allocated to the viewer (own scope / full access)? Senior counts
+  // their whole team's files as theirs (#8).
+  const allocatedToViewer = (p: Property): boolean => {
+    if (user && isFullAccessRole(user.role)) return true
+    if (p.assignedToAll) return true
+    const owners = new Set<string>()
+    if (p.agentId) owners.add(p.agentId)
+    for (const id of p.assignedAgentIds ?? []) owners.add(id)
+    return (agentIds ?? []).some((id) => owners.has(id))
+  }
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCustomer(customers.find((c) => c.id === event.active.id) ?? null)
@@ -261,7 +299,8 @@ export default function PipelinePage() {
         propertyId: property.id,
         pending: false,
       })
-      moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.CONTACT_OWNER })
+      // Moving to «تماس با مالک» always opens the stage-note form first (#10).
+      setStageNoteTarget({ customer, stage: PIPELINE_STAGE.CONTACT_OWNER })
     } else {
       createAssignment.mutate({ property })
       matchMutation.mutate({
@@ -297,15 +336,33 @@ export default function PipelinePage() {
     // but guard here too in case a drop still fires).
     if (customer.stage === PIPELINE_STAGE.CONTRACT) return
 
-    // A customer whose matched file is still only requested (تیکت تخصیص) can't
-    // advance past «فایل مناسب» until the senior approves the allocation (#7).
     const STAGE_ORDER = PIPELINE_STAGES.indexOf(stage)
     const CUR_ORDER = PIPELINE_STAGES.indexOf(customer.stage)
+
+    // The funnel only moves forward one step at a time — a raw customer can't
+    // jump straight to «تماس با مالک» without first matching a file. Backward
+    // moves to any earlier stage stay allowed (#3).
+    if (STAGE_ORDER > CUR_ORDER + 1) return
+
+    // A customer whose matched file is still only requested (تیکت تخصیص) can't
+    // advance past «فایل مناسب» until the senior approves the allocation (#7).
     if (
       customer.matchedPending &&
       customer.stage === PIPELINE_STAGE.MATCHED_FILE &&
       STAGE_ORDER > CUR_ORDER
     ) {
+      return
+    }
+
+    // Returning to «درخواست باز» from any later stage frees the matched file and
+    // strips its info from the card immediately (#2/#4).
+    if (stage === PIPELINE_STAGE.REGISTERED && customer.matchedPropertyId) {
+      matchMutation.mutate({
+        customerId: customer.id,
+        propertyId: undefined,
+        pending: false,
+      })
+      moveStage.mutate({ id: customer.id, stage })
       return
     }
 
@@ -323,21 +380,6 @@ export default function PipelinePage() {
       customer.stage === PIPELINE_STAGE.REGISTERED
     ) {
       setMatchTarget(customer)
-      return
-    }
-
-    // Leaving «فایل مناسب» back to «درخواست باز» frees the file again and strips
-    // its info from the card (#4).
-    if (
-      customer.stage === PIPELINE_STAGE.MATCHED_FILE &&
-      stage === PIPELINE_STAGE.REGISTERED
-    ) {
-      matchMutation.mutate({
-        customerId: customer.id,
-        propertyId: undefined,
-        pending: false,
-      })
-      moveStage.mutate({ id: customer.id, stage })
       return
     }
 
@@ -504,6 +546,9 @@ export default function PipelinePage() {
                   customers={byStage[stage]}
                   freeFiles={freeFiles}
                   onDelete={setDeleteTarget}
+                  isAllocated={allocatedToViewer}
+                  onRequestFile={(p) => createAssignment.mutate({ property: p })}
+                  pendingPropertyIds={pendingPropertyIds}
                 />
               ) : (
                 <KanbanColumn
