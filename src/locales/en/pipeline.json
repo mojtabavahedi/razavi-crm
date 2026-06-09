@@ -2,6 +2,7 @@
   "title": "Pipeline",
   "description": "Drag a customer card to move it between stages",
   "stages": {
+    "initial": "Initial registration",
     "registered": "Open request",
     "matched_file": "Matched file",
     "contact_owner": "Contact owner",
@@ -27,6 +28,11 @@
     "time": "Visit time",
     "submit": "Save visit",
     "logBody": "Visit scheduled for {{date}} at {{time}}"
+  },
+  "openRequest": {
+    "rawCustomers": "Raw customers",
+    "freeFiles": "Free files",
+    "noFreeFiles": "No free files"
   },
   "findFile": {
     "title": "Find a suitable file",

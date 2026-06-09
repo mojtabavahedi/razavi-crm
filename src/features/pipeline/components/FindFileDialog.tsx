@@ -11,7 +11,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { formatPriceUnit } from '@/shared/utils/formatters'
-import { isFullAccessRole } from '@/types/enums'
+import { LISTING_STATUS, isFullAccessRole } from '@/types/enums'
 import { useProperties } from '@/features/properties/hooks/useProperties'
 import { matchProperties } from '@/features/customers/utils/matchProperties'
 import type { Property } from '@/features/properties/types/property.types'
@@ -47,10 +47,12 @@ export function FindFileDialog({
   const { data } = useProperties({ page: 1, perPage: 200 })
   const properties = data?.data ?? []
 
-  const matches = useMemo(
-    () => (customer ? matchProperties(properties, customer.requirement, 12) : []),
-    [properties, customer],
-  )
+  const matches = useMemo(() => {
+    if (!customer) return []
+    // Only «آزاد» (active) files can be matched (#3).
+    const free = properties.filter((p) => p.status === LISTING_STATUS.ACTIVE)
+    return matchProperties(free, customer.requirement, 12)
+  }, [properties, customer])
 
   const allocatedToViewer = (p: Property): boolean => {
     if (user && isFullAccessRole(user.role)) return true

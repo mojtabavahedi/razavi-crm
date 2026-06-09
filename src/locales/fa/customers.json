@@ -31,6 +31,7 @@
     "social": "شبکه‌های اجتماعی"
   },
   "stages": {
+    "initial": "ثبت اولیه مشتری",
     "registered": "درخواست باز",
     "matched_file": "فایل مناسب با مشتری",
     "contact_owner": "تماس با مالک",

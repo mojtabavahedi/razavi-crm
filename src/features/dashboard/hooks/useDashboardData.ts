@@ -6,10 +6,12 @@ import {
   CONTRACT_STATUS,
   LISTING_STATUS,
   PIPELINE_STAGE,
+  isFunnelStage,
   isRentLikeTransaction,
   stageProgress,
   type PipelineStage,
 } from '@/types/enums'
+import { isRequirementComplete } from '@/features/customers/utils/matchProperties'
 import { computeCommission } from '@/features/contracts/utils/commission'
 import { mockContracts } from '@/services/mock/contracts.mock'
 import { mockProperties } from '@/services/mock/properties.mock'
@@ -223,7 +225,11 @@ function buildDashboard(
   const inScope = (id: string | undefined) =>
     agentIds === null || (id != null && agentIds.includes(id))
 
-  const customers = mockCustomers.filter((c) => inScope(c.assignedAgentId))
+  // Pre-funnel «ثبت اولیه» registrations are excluded from the funnel, reminders
+  // and follow-ups — they only enter once moved into «درخواست باز».
+  const customers = mockCustomers.filter(
+    (c) => inScope(c.assignedAgentId) && isFunnelStage(c.stage),
+  )
   const properties = mockProperties.filter((p) => inScope(p.agentId))
   const signed = mockContracts.filter(
     (c) => c.status === CONTRACT_STATUS.SIGNED && inScope(c.agentId),
@@ -267,10 +273,13 @@ function buildDashboard(
     (p) => p.status === LISTING_STATUS.ACTIVE,
   ).length
 
-  // «درخواست‌های باز» = raw customers (still at the registered stage) + free
-  // (active) files (#20).
+  // «درخواست‌های باز» = exactly what the «درخواست باز» column shows: raw
+  // (registered) customers with a complete requirement + free (active) files
+  // (#2/#20). Half-filled requests are excluded (they're hidden from the column).
   const rawCustomers = customers.filter(
-    (c) => c.stage === PIPELINE_STAGE.REGISTERED,
+    (c) =>
+      c.stage === PIPELINE_STAGE.REGISTERED &&
+      isRequirementComplete(c.requirement),
   ).length
   const openRequests = rawCustomers + activeFiles
 
@@ -295,7 +304,7 @@ function buildDashboard(
   const team: TeamMember[] = teamAgents.map((a) => {
     const deals = signed.filter((c) => c.agentId === a.id).length
     const agentCustomers = mockCustomers.filter(
-      (c) => c.assignedAgentId === a.id,
+      (c) => c.assignedAgentId === a.id && isFunnelStage(c.stage),
     )
     const assigned = agentCustomers.length
     const customers: TeamCustomer[] = agentCustomers.map((c) => ({

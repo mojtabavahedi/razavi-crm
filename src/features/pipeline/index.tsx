@@ -25,10 +25,12 @@ import { customersService } from '@/services/customers.service'
 import {
   APPROVAL_STATUS,
   INTERACTION_TYPE,
+  LISTING_STATUS,
   PIPELINE_STAGE,
   PIPELINE_STAGES,
   ROLE,
   TRANSACTION_TYPE,
+  isFullAccessRole,
   isPendingApproval,
   type PipelineStage,
 } from '@/types/enums'
@@ -54,6 +56,10 @@ import { useProperties } from '@/features/properties/hooks/useProperties'
 import type { Property } from '@/features/properties/types/property.types'
 import { KanbanColumn } from './components/KanbanColumn'
 import { KanbanCard } from './components/KanbanCard'
+import {
+  OpenRequestColumn,
+  FILE_DROP_PREFIX,
+} from './components/OpenRequestColumn'
 import { DeleteLeadDialog } from './components/DeleteLeadDialog'
 import { VisitDetailsDialog } from './components/VisitDetailsDialog'
 import { StageNoteDialog } from './components/StageNoteDialog'
@@ -122,7 +128,7 @@ export default function PipelinePage() {
   const matchMutation = useMutation({
     mutationFn: (vars: {
       customerId: string
-      propertyId: string
+      propertyId: string | undefined
       pending: boolean
     }) =>
       customersService.setMatchedProperty(
@@ -227,17 +233,64 @@ export default function PipelinePage() {
     return groups
   }, [customers, approvalsByCustomer])
 
+  // «ملک آزاد» sub-column: active files not already matched to a customer.
+  const freeFiles = useMemo(() => {
+    const matched = new Set(
+      customers.map((c) => c.matchedPropertyId).filter(Boolean) as string[],
+    )
+    return (propertyData?.data ?? []).filter(
+      (p) => p.status === LISTING_STATUS.ACTIVE && !matched.has(p.id),
+    )
+  }, [propertyData, customers])
+
   const handleDragStart = (event: DragStartEvent) => {
     setActiveCustomer(customers.find((c) => c.id === event.active.id) ?? null)
+  }
+
+  // Dropping a raw customer onto a free file matches them and jumps to «تماس با
+  // مالک» when the file is theirs, or files an assignment ticket otherwise (#5).
+  const handleDropOnFile = (customer: Customer, property: Property) => {
+    const allocated =
+      (user && isFullAccessRole(user.role)) ||
+      property.assignedToAll ||
+      property.agentId === user?.id ||
+      (property.assignedAgentIds ?? []).includes(user?.id ?? '')
+    if (allocated) {
+      matchMutation.mutate({
+        customerId: customer.id,
+        propertyId: property.id,
+        pending: false,
+      })
+      moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.CONTACT_OWNER })
+    } else {
+      createAssignment.mutate({ property })
+      matchMutation.mutate({
+        customerId: customer.id,
+        propertyId: property.id,
+        pending: true,
+      })
+      moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.MATCHED_FILE })
+    }
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveCustomer(null)
     const { active, over } = event
     if (!over) return
-    const stage = over.id as PipelineStage
+    const overId = over.id as string
     const customer = customers.find((c) => c.id === active.id)
-    if (!customer || customer.stage === stage) return
+    if (!customer) return
+
+    // Dropped onto a free-file card in «درخواست باز» (#5).
+    if (overId.startsWith(FILE_DROP_PREFIX)) {
+      if (customer.stage !== PIPELINE_STAGE.REGISTERED) return
+      const property = propertyById.get(overId.slice(FILE_DROP_PREFIX.length))
+      if (property) handleDropOnFile(customer, property)
+      return
+    }
+
+    const stage = overId as PipelineStage
+    if (customer.stage === stage) return
 
     // A deal that already reached the contract column is final — it cannot be
     // dragged back to an earlier stage (the contract-column cards are locked,
@@ -270,6 +323,21 @@ export default function PipelinePage() {
       customer.stage === PIPELINE_STAGE.REGISTERED
     ) {
       setMatchTarget(customer)
+      return
+    }
+
+    // Leaving «فایل مناسب» back to «درخواست باز» frees the file again and strips
+    // its info from the card (#4).
+    if (
+      customer.stage === PIPELINE_STAGE.MATCHED_FILE &&
+      stage === PIPELINE_STAGE.REGISTERED
+    ) {
+      matchMutation.mutate({
+        customerId: customer.id,
+        propertyId: undefined,
+        pending: false,
+      })
+      moveStage.mutate({ id: customer.id, stage })
       return
     }
 
@@ -429,25 +497,34 @@ export default function PipelinePage() {
           onDragEnd={handleDragEnd}
         >
           <div className="flex gap-4 overflow-x-auto pb-2">
-            {PIPELINE_STAGES.map((stage) => (
-              <KanbanColumn
-                key={stage}
-                stage={stage}
-                customers={byStage[stage]}
-                approvalsByCustomer={
-                  stage === PIPELINE_STAGE.CONTRACT
-                    ? approvalsByCustomer
-                    : undefined
-                }
-                onViewApproval={setViewApproval}
-                propertyById={propertyById}
-                onDelete={
-                  stage === PIPELINE_STAGE.CONTRACT
-                    ? undefined
-                    : setDeleteTarget
-                }
-              />
-            ))}
+            {PIPELINE_STAGES.map((stage) =>
+              stage === PIPELINE_STAGE.REGISTERED ? (
+                <OpenRequestColumn
+                  key={stage}
+                  customers={byStage[stage]}
+                  freeFiles={freeFiles}
+                  onDelete={setDeleteTarget}
+                />
+              ) : (
+                <KanbanColumn
+                  key={stage}
+                  stage={stage}
+                  customers={byStage[stage]}
+                  approvalsByCustomer={
+                    stage === PIPELINE_STAGE.CONTRACT
+                      ? approvalsByCustomer
+                      : undefined
+                  }
+                  onViewApproval={setViewApproval}
+                  propertyById={propertyById}
+                  onDelete={
+                    stage === PIPELINE_STAGE.CONTRACT
+                      ? undefined
+                      : setDeleteTarget
+                  }
+                />
+              ),
+            )}
           </div>
 
           <DragOverlay>

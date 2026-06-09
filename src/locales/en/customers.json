@@ -31,6 +31,7 @@
     "social": "Social media"
   },
   "stages": {
+    "initial": "Initial registration",
     "registered": "Open request",
     "matched_file": "Matched file",
     "contact_owner": "Contact owner",

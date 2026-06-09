@@ -116,10 +116,15 @@ export function KanbanCard({
         )}
       </div>
 
-      {/* Matched file (#7): while only requested it shows «در انتظار تخصیص» and
-          the owner stays hidden; once allocated, the file + owner appear. */}
-      {customer.matchedPropertyId && (
+      {/* Matched file (#4/#7): the file appears once matched; the owner's name +
+          phone show only after allocation. While only requested it carries a
+          «در انتظار تخصیص» badge and the owner stays hidden. */}
+      {customer.matchedPropertyId && matchedProperty && (
         <div className="mt-2 space-y-1 border-t pt-2 text-xs">
+          <p className="flex items-center gap-1.5 text-foreground/80">
+            <Home className="h-3.5 w-3.5 shrink-0" />
+            {matchedProperty.code} — {matchedProperty.title}
+          </p>
           {customer.matchedPending ? (
             <Badge variant="warning" className="gap-1">
               <Lock className="h-3 w-3" />
@@ -127,20 +132,14 @@ export function KanbanCard({
             </Badge>
           ) : (
             <>
-              <p className="flex items-center gap-1.5 text-foreground/80">
-                <Home className="h-3.5 w-3.5 shrink-0" />
-                {matchedProperty
-                  ? `${matchedProperty.code} — ${matchedProperty.title}`
-                  : t('findFile.select', { ns: 'pipeline' })}
-              </p>
-              {matchedProperty?.ownerName && (
+              {matchedProperty.ownerName && (
                 <p className="flex items-center gap-1.5 text-muted-foreground">
                   <UserRound className="h-3.5 w-3.5 shrink-0" />
                   {t('owner.name', { ns: 'properties' })}:{' '}
                   {matchedProperty.ownerName}
                 </p>
               )}
-              {matchedProperty?.ownerPhone && (
+              {matchedProperty.ownerPhone && (
                 <p
                   className="flex items-center gap-1.5 text-muted-foreground"
                   dir="ltr"

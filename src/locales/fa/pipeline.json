@@ -2,6 +2,7 @@
   "title": "فرایند فروش",
   "description": "کارت مشتری را برای تغییر مرحله بکشید و رها کنید",
   "stages": {
+    "initial": "ثبت اولیه مشتری",
     "registered": "درخواست باز",
     "matched_file": "فایل مناسب با مشتری",
     "contact_owner": "تماس با مالک",
@@ -27,6 +28,11 @@
     "time": "ساعت بازدید",
     "submit": "ثبت بازدید",
     "logBody": "بازدید برنامه‌ریزی‌شده برای {{date}} ساعت {{time}}"
+  },
+  "openRequest": {
+    "rawCustomers": "مشتری خام",
+    "freeFiles": "ملک آزاد",
+    "noFreeFiles": "ملک آزادی نیست"
   },
   "findFile": {
     "title": "یافتن فایل مناسب",

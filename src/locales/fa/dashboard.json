@@ -25,6 +25,7 @@
     "openRequests_one": "{{count}} درخواست باز",
     "openRequests_other": "{{count}} درخواست باز",
     "actions": {
+      "initial": "تکمیل اطلاعات و ورود به فرایند فروش",
       "registered": "بررسی و شروع پیگیری مشتری",
       "matched_file": "یافتن فایل مناسب برای مشتری",
       "contact_owner": "تماس با مالک",

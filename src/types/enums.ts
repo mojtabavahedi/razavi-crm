@@ -90,6 +90,10 @@ export type LeadStage = (typeof LEAD_STAGE)[keyof typeof LEAD_STAGE]
  *  backend; order defines the left-to-right (RTL: right-to-left) column
  *  sequence. `registered` is where a freshly-registered customer lands. */
 export const PIPELINE_STAGE = {
+  /** «ثبت اولیه» — a quick pre-funnel registration. The customer isn't shown on
+   *  the Kanban board until their requirement is completed and they're moved
+   *  into «درخواست باز». Not part of `PIPELINE_STAGES` (no column). */
+  INITIAL: 'initial',
   /** «درخواست باز» — a freshly-registered (raw) customer awaiting a suitable file. */
   REGISTERED: 'registered',
   /** «فایل مناسب با مشتری» — a suitable file has been found/assigned for them. */
@@ -112,6 +116,13 @@ export const PIPELINE_STAGES: PipelineStage[] = [
   PIPELINE_STAGE.NEGOTIATE,
   PIPELINE_STAGE.CONTRACT,
 ]
+
+/** True for stages that are actual funnel columns (excludes the pre-funnel
+ *  «ثبت اولیه»). Used to keep initial registrations out of the board, funnel,
+ *  reminders and follow-ups. */
+export function isFunnelStage(stage: PipelineStage): boolean {
+  return PIPELINE_STAGES.includes(stage)
+}
 
 /** How far along the funnel a stage is, as a 0–100 percent (registered = 0,
  *  contract = 100). Drives the «درصد پیشرفت» shown on cards, columns and the

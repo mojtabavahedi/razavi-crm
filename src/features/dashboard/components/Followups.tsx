@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/shared/components/ui/badge'
 import { Select } from '@/shared/components/ui/select'
 import { useAdvisorRoles } from '@/shared/hooks/useAdvisorRoles'
+import { useAuth } from '@/shared/hooks/useAuth'
 import { customersService } from '@/services/customers.service'
 import { customerKeys } from '@/features/customers/hooks/useCustomers'
 import { toPersianDigits } from '@/shared/utils/persian'
@@ -34,6 +35,7 @@ const PRIORITIES = ['high', 'medium', 'low'] as const
 export function Followups({ data }: FollowupsProps) {
   const { t, i18n } = useTranslation(['dashboard', 'customers'])
   const { roleLabel } = useAdvisorRoles()
+  const { user } = useAuth()
   const fa = i18n.language === 'fa'
   const pct = (n: number) => (fa ? `${toPersianDigits(n)}٪` : `${n}%`)
   const Chevron = i18n.dir() === 'rtl' ? ChevronLeft : ChevronDown
@@ -64,7 +66,7 @@ export function Followups({ data }: FollowupsProps) {
     low: 'muted',
   }
 
-  const renderCustomer = (c: FollowupCustomer) => (
+  const renderCustomer = (c: FollowupCustomer, canSetPriority: boolean) => (
     <div
       key={c.id}
       className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-background p-2 text-sm"
@@ -83,27 +85,30 @@ export function Followups({ data }: FollowupsProps) {
           </Badge>
         )}
       </span>
-      {/* Supervisor sets the manual priority (#13). */}
-      <Select
-        className="h-8 w-28 text-xs"
-        value={c.priority ?? ''}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) =>
-          setPriority.mutate({
-            id: c.id,
-            priority: (e.target.value || undefined) as
-              | FollowupCustomer['priority']
-              | undefined,
-          })
-        }
-      >
-        <option value="">{t('followups.noPriority')}</option>
-        {PRIORITIES.map((p) => (
-          <option key={p} value={p}>
-            {t(`reminders.priority.${p}`)}
-          </option>
-        ))}
-      </Select>
+      {/* A supervisor sets the manual priority for their SUBORDINATES only — not
+          for their own customers (#6 of this round). */}
+      {canSetPriority && (
+        <Select
+          className="h-8 w-28 text-xs"
+          value={c.priority ?? ''}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) =>
+            setPriority.mutate({
+              id: c.id,
+              priority: (e.target.value || undefined) as
+                | FollowupCustomer['priority']
+                | undefined,
+            })
+          }
+        >
+          <option value="">{t('followups.noPriority')}</option>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {t(`reminders.priority.${p}`)}
+            </option>
+          ))}
+        </Select>
+      )}
     </div>
   )
 
@@ -138,7 +143,11 @@ export function Followups({ data }: FollowupsProps) {
 
         {isOpen && (
           <div className="space-y-2 border-t bg-muted/30 p-3">
-            {node.customers.map(renderCustomer)}
+            {/* The viewer can tag their subordinates' customers, but not their
+                own (node.agentId === the viewer). */}
+            {node.customers.map((c) =>
+              renderCustomer(c, node.agentId !== user?.id),
+            )}
             {node.reports.map((r) => renderNode(r, depth + 1))}
           </div>
         )}

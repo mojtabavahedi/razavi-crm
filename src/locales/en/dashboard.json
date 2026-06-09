@@ -25,6 +25,7 @@
     "openRequests_one": "{{count}} open request",
     "openRequests_other": "{{count}} open requests",
     "actions": {
+      "initial": "Complete details & enter the funnel",
       "registered": "Review & start follow-up",
       "matched_file": "Find a suitable file",
       "contact_owner": "Contact the owner",

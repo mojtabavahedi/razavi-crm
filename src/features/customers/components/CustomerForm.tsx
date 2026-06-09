@@ -143,7 +143,9 @@ export function CustomerForm({
           },
         }
       : {
-          stage: PIPELINE_STAGE.REGISTERED,
+          // New customers default to a «ثبت اولیه» quick registration; the
+          // requirement is optional until they're moved into «درخواست باز».
+          stage: PIPELINE_STAGE.INITIAL,
           requirement: { regions: [] },
         },
   })
@@ -250,7 +252,8 @@ export function CustomerForm({
 
               <Field label={t('fields.stage')} error={errors.stage?.message}>
                 <Select {...register('stage')}>
-                  {PIPELINE_STAGES.map((s) => (
+                  {/* «ثبت اولیه» first, then the funnel columns. */}
+                  {[PIPELINE_STAGE.INITIAL, ...PIPELINE_STAGES].map((s) => (
                     <option key={s} value={s}>
                       {t(`stages.${s}`)}
                     </option>

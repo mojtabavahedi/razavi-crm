@@ -3,6 +3,7 @@ import { Badge, type BadgeProps } from '@/shared/components/ui/badge'
 import { PIPELINE_STAGE, type PipelineStage } from '@/types/enums'
 
 const stageVariant: Record<PipelineStage, BadgeProps['variant']> = {
+  [PIPELINE_STAGE.INITIAL]: 'muted',
   [PIPELINE_STAGE.REGISTERED]: 'muted',
   [PIPELINE_STAGE.MATCHED_FILE]: 'outline',
   [PIPELINE_STAGE.CONTACT_OWNER]: 'secondary',
