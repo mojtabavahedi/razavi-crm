@@ -30,6 +30,10 @@
     "walk_in": "مراجعه حضوری",
     "social": "شبکه‌های اجتماعی"
   },
+  "stageChoice": {
+    "initial": "ثبت مشتری",
+    "registered": "درخواست باز"
+  },
   "stages": {
     "initial": "ثبت اولیه مشتری",
     "registered": "درخواست باز",

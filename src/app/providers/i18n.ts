@@ -8,6 +8,7 @@ import faDashboard from '@/locales/fa/dashboard.json'
 import faProperties from '@/locales/fa/properties.json'
 import faCustomers from '@/locales/fa/customers.json'
 import faPipeline from '@/locales/fa/pipeline.json'
+import faMatching from '@/locales/fa/matching.json'
 import faContracts from '@/locales/fa/contracts.json'
 import faReports from '@/locales/fa/reports.json'
 import faUsers from '@/locales/fa/users.json'
@@ -21,6 +22,7 @@ import enDashboard from '@/locales/en/dashboard.json'
 import enProperties from '@/locales/en/properties.json'
 import enCustomers from '@/locales/en/customers.json'
 import enPipeline from '@/locales/en/pipeline.json'
+import enMatching from '@/locales/en/matching.json'
 import enContracts from '@/locales/en/contracts.json'
 import enReports from '@/locales/en/reports.json'
 import enUsers from '@/locales/en/users.json'
@@ -39,6 +41,7 @@ export const NAMESPACES = [
   'properties',
   'customers',
   'pipeline',
+  'matching',
   'contracts',
   'reports',
   'users',
@@ -55,6 +58,7 @@ const resources = {
     properties: faProperties,
     customers: faCustomers,
     pipeline: faPipeline,
+    matching: faMatching,
     contracts: faContracts,
     reports: faReports,
     users: faUsers,
@@ -69,6 +73,7 @@ const resources = {
     properties: enProperties,
     customers: enCustomers,
     pipeline: enPipeline,
+    matching: enMatching,
     contracts: enContracts,
     reports: enReports,
     users: enUsers,

@@ -12,9 +12,10 @@ const Properties = lazy(() => import('@/features/properties'))
 const Customers = lazy(() => import('@/features/customers'))
 const CustomerProfile = lazy(() => import('@/features/customers/profile'))
 const Pipeline = lazy(() => import('@/features/pipeline'))
+const Matching = lazy(() => import('@/features/matching'))
 const Contracts = lazy(() => import('@/features/contracts'))
 const Approvals = lazy(() => import('@/features/approvals'))
-const LeadDeletions = lazy(() => import('@/features/leadDeletions'))
+const UserMonitoring = lazy(() => import('@/features/userMonitoring'))
 const Reports = lazy(() => import('@/features/reports'))
 const Users = lazy(() => import('@/features/users'))
 const Education = lazy(() => import('@/features/education'))
@@ -35,11 +36,10 @@ export const router = createBrowserRouter([
           { path: 'customers', element: <Customers /> },
           { path: 'customers/:id', element: <CustomerProfile /> },
           { path: 'pipeline', element: <Pipeline /> },
+          // Needs-matching system — available to every role.
+          { path: 'matching', element: <Matching /> },
           { path: 'contracts', element: <Contracts /> },
           { path: 'approvals', element: <Approvals /> },
-          // Visible to every advisor; the page scopes the data to the viewer
-          // (a plain agent sees only their own removed leads).
-          { path: 'lead-deletions', element: <LeadDeletions /> },
           // Per-role training guide, available to everyone.
           { path: 'education', element: <Education /> },
           {
@@ -48,7 +48,11 @@ export const router = createBrowserRouter([
           },
           {
             element: <RoleRoute minRole={ROLE.SENIOR} />,
-            children: [{ path: 'users', element: <Users /> }],
+            children: [
+              { path: 'users', element: <Users /> },
+              // User-activity monitoring (supervisor view).
+              { path: 'user-monitoring', element: <UserMonitoring /> },
+            ],
           },
         ],
       },

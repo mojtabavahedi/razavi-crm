@@ -4,16 +4,18 @@
   "stats": {
     "activeProperties": "ملک‌های فعال",
     "openLeads": "درخواست‌های باز",
+    "matchedFiles": "فایل‌های مناسب با مشتری",
+    "todayNegotiations": "مذاکرات امروز",
     "todayVisits": "بازدیدهای امروز",
     "monthlyContracts": "قراردادهای ماه"
   },
   "salesFunnel": {
-    "title": "قیف فروش",
+    "title": "فرایند فروش",
     "subtitle": "عملکرد این ماه",
     "stages": {
-      "leads": "درخواست‌های باز",
+      "leads": "فایل‌های مناسب با مشتری",
       "visits": "بازدیدها",
-      "offers": "پیشنهادها",
+      "offers": "مذاکره",
       "deals": "معاملات"
     }
   },

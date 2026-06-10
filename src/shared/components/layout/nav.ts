@@ -6,8 +6,9 @@ import {
   FileText,
   BarChart3,
   UserCog,
-  Trash2,
   GraduationCap,
+  Sparkles,
+  Activity,
   type LucideIcon,
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
@@ -27,18 +28,20 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/properties', labelKey: 'nav.properties', icon: Building2 },
   { to: '/customers', labelKey: 'nav.customers', icon: Users },
-  { to: '/pipeline', labelKey: 'nav.pipeline', icon: Filter },
   // «قراردادها» also hosts the «تأیید قراردادها» tab (merged menu).
   { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
-  {
-    // Every advisor can see this page; ownership scoping limits a plain agent
-    // to monitoring only their own removed leads.
-    to: '/lead-deletions',
-    labelKey: 'nav.leadDeletions',
-    icon: Trash2,
-  },
+  { to: '/pipeline', labelKey: 'nav.pipeline', icon: Filter },
+  // Needs-matching system — available to every role.
+  { to: '/matching', labelKey: 'nav.matching', icon: Sparkles },
   { to: '/reports', labelKey: 'nav.reports', icon: BarChart3, minRole: ROLE.ADMIN },
   { to: '/users', labelKey: 'nav.users', icon: UserCog, minRole: ROLE.SENIOR },
+  // User-activity monitoring (formerly «نظارت بر حذف‌ها») — supervisor view.
+  {
+    to: '/user-monitoring',
+    labelKey: 'nav.userMonitoring',
+    icon: Activity,
+    minRole: ROLE.SENIOR,
+  },
   // Visible to every role; the page renders the guide for the viewer's role.
   { to: '/education', labelKey: 'nav.education', icon: GraduationCap },
 ]

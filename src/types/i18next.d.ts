@@ -6,6 +6,7 @@ import type dashboard from '@/locales/fa/dashboard.json'
 import type properties from '@/locales/fa/properties.json'
 import type customers from '@/locales/fa/customers.json'
 import type pipeline from '@/locales/fa/pipeline.json'
+import type matching from '@/locales/fa/matching.json'
 import type contracts from '@/locales/fa/contracts.json'
 import type reports from '@/locales/fa/reports.json'
 import type users from '@/locales/fa/users.json'
@@ -23,6 +24,7 @@ declare module 'i18next' {
       properties: typeof properties
       customers: typeof customers
       pipeline: typeof pipeline
+      matching: typeof matching
       contracts: typeof contracts
       reports: typeof reports
       users: typeof users

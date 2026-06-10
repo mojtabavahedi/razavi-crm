@@ -4,7 +4,8 @@ import { leadDeletionsService } from '@/services/leadDeletions.service'
 import { toast } from '@/shared/components/ui/toast'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { useDisplayName } from '@/shared/hooks/useDisplayName'
-import { ROLE } from '@/types/enums'
+import { recordActivity } from '@/services/mock/users.mock'
+import { ACTIVITY_ACTION, ROLE } from '@/types/enums'
 import type { Customer } from '@/features/customers/types/customer.types'
 import { customerKeys } from '@/features/customers/hooks/useCustomers'
 import { leadDeletionKeys } from './useLeadDeletions'
@@ -30,7 +31,13 @@ export function useLeadDeletionMutation() {
         name: actorName,
         role: user?.role ?? ROLE.AGENT,
       }),
-    onSuccess: () => {
+    onSuccess: (_data, { customer }) => {
+      recordActivity({
+        userId: user?.id ?? '',
+        action: ACTIVITY_ACTION.DELETE,
+        entity: 'customer',
+        target: customer.fullName,
+      })
       qc.invalidateQueries({ queryKey: customerKeys.all })
       qc.invalidateQueries({ queryKey: leadDeletionKeys.all })
       toast({ variant: 'success', title: t('toast.deleted') })

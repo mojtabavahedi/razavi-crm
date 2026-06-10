@@ -73,6 +73,40 @@ export function createCustomerSchema(t: TFunction<'common'>) {
     })
     .superRefine((val, ctx) => {
       const r = val.requirement
+      // «درخواست باز» (REGISTERED) feeds the needs-matching system, so the full
+      // requirement must be filled — deal type, property type, at least one
+      // region and a budget bound. «ثبت مشتری» (INITIAL) stays a quick register
+      // with an optional brief (#8).
+      if (val.stage === PIPELINE_STAGE.REGISTERED) {
+        if (!r.transactionType) {
+          ctx.addIssue({
+            path: ['requirement', 'transactionType'],
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+          })
+        }
+        if (!r.propertyType) {
+          ctx.addIssue({
+            path: ['requirement', 'propertyType'],
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+          })
+        }
+        if (r.regions.length === 0) {
+          ctx.addIssue({
+            path: ['requirement', 'regions'],
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+          })
+        }
+        if ((r.budgetMin ?? 0) <= 0 && (r.budgetMax ?? 0) <= 0) {
+          ctx.addIssue({
+            path: ['requirement', 'budgetMax'],
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+          })
+        }
+      }
       if (r.minArea != null && r.maxArea != null && r.minArea > r.maxArea) {
         ctx.addIssue({
           path: ['requirement', 'maxArea'],

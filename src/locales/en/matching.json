@@ -1,0 +1,25 @@
+{
+  "title": "Needs Matching System",
+  "subtitle": "Automatically matches available files with the needs of customers who have an open request. This section refreshes automatically whenever a file or customer is added.",
+  "empty": "No matches yet. Registering an available file or a customer with an open request updates this section automatically.",
+  "summary": "{{properties}} files match {{customers}} customers",
+  "matchHeadline": "“{{title}}” matches the needs of {{count}} customers",
+  "matchCount_one": "{{count}} matching customer",
+  "matchCount_other": "{{count}} matching customers",
+  "score": "{{score}}% match",
+  "owner": "Owner",
+  "status": {
+    "assigned": "Assigned to you",
+    "notAssigned": "Not assigned",
+    "pending": "Awaiting assignment"
+  },
+  "actions": {
+    "select": "Move to pipeline",
+    "requestProperty": "Request file assignment",
+    "pending": "Awaiting assignment"
+  },
+  "toast": {
+    "moved": "Customer moved to the “Matched file” column",
+    "movedPending": "Assignment requested; customer is awaiting allocation"
+  }
+}

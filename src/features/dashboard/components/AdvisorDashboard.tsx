@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Building2, Users, CalendarCheck, FileText } from 'lucide-react'
+import {
+  Building2,
+  Users,
+  CalendarCheck,
+  FileText,
+  Sparkles,
+  Handshake,
+} from 'lucide-react'
 import { toPersianDigits } from '@/shared/utils/persian'
 import { SalesFunnel } from './SalesFunnel'
 import { TodayReminders } from './TodayReminders'
@@ -41,7 +48,7 @@ export function AdvisorDashboard({ data }: AdvisorDashboardProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label={t('stats.activeProperties')}
           value={num(data.activeFiles)}
@@ -51,6 +58,16 @@ export function AdvisorDashboard({ data }: AdvisorDashboardProps) {
           label={t('stats.openLeads')}
           value={num(data.openRequests)}
           icon={Users}
+        />
+        <StatCard
+          label={t('stats.matchedFiles')}
+          value={num(data.matchedFiles)}
+          icon={Sparkles}
+        />
+        <StatCard
+          label={t('stats.todayNegotiations')}
+          value={num(data.todayNegotiations)}
+          icon={Handshake}
         />
         <StatCard label={t('stats.todayVisits')} value={num(visits)} icon={CalendarCheck} />
         <StatCard label={t('stats.monthlyContracts')} value={num(deals)} icon={FileText} />

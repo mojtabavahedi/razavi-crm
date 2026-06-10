@@ -16,6 +16,7 @@ import {
 } from '@/types/enums'
 import { useAuth } from '@/shared/hooks/useAuth'
 import { isRequirementComplete } from '@/features/customers/utils/matchProperties'
+import { matchedFilesCount } from '@/features/matching/utils/needsMatch'
 import { computeCommission } from '@/features/contracts/utils/commission'
 import { mockContracts } from '@/services/mock/contracts.mock'
 import { mockProperties } from '@/services/mock/properties.mock'
@@ -108,8 +109,14 @@ export interface ManagerKpis {
 export interface DashboardData {
   /** Active listings the user owns/oversees (فایل فعال). */
   activeFiles: number
-  /** «درخواست‌های باز» = raw customers (registered stage) + free files (#20). */
+  /** «درخواست‌های باز» = customers who announced their need (registered stage,
+   *  complete requirement) (#7). */
   openRequests: number
+  /** «فایل‌های مناسب با مشتری» — customers sitting in the matched-file pipeline
+   *  column (#7). */
+  matchedFiles: number
+  /** «مذاکرات امروز» — customers in the negotiate pipeline column (#7). */
+  todayNegotiations: number
   funnel: FunnelStage[]
   reminders: Reminder[]
   /** Per-advisor open-request follow-ups for admin/senior (requirement #14). */
@@ -274,54 +281,52 @@ function buildDashboard(
       })
     : signed
 
-  // Funnel — cumulative reach of each pipeline stage.
+  // Funnel reach per pipeline stage.
   const visitStages: PipelineStage[] = [
     PIPELINE_STAGE.VISIT,
-    PIPELINE_STAGE.NEGOTIATE,
-    PIPELINE_STAGE.CONTRACT,
-  ]
-  const offerStages: PipelineStage[] = [
     PIPELINE_STAGE.NEGOTIATE,
     PIPELINE_STAGE.CONTRACT,
   ]
   const reachedVisit = customers.filter((c) =>
     visitStages.includes(c.stage),
   ).length
-  const reachedOffer = customers.filter((c) =>
-    offerStages.includes(c.stage),
-  ).length
   const reachedDeal = customers.filter(
     (c) => c.stage === PIPELINE_STAGE.CONTRACT,
   ).length
 
-  // The funnel's first bar («درخواست‌های باز») matches the open-request column
-  // count, computed below, so the chart and the board agree (#6).
+  // «مذاکرات امروز» = customers sitting in the مذاکره column (#7).
+  const todayNegotiations = customers.filter(
+    (c) => c.stage === PIPELINE_STAGE.NEGOTIATE,
+  ).length
+  // «فایل‌های مناسب با مشتری» card = customers sitting in the matched-file
+  // pipeline column (#7).
+  const matchedFiles = customers.filter(
+    (c) => c.stage === PIPELINE_STAGE.MATCHED_FILE,
+  ).length
 
-  // «ملک‌های فعال» stat = active files the viewer sees in «ملک‌ها» (#4).
+  // «ملک‌های فعال» stat = active files the viewer sees in «ملک‌ها» (#7).
   const activeFiles = visibleProperties.filter(
     (p) => p.status === LISTING_STATUS.ACTIVE,
   ).length
 
-  // «درخواست‌های باز» = exactly what the «درخواست باز» column shows: raw
-  // (registered) customers with a complete requirement + free (active, unmatched)
-  // files (#5). Half-filled requests are hidden from the column too.
-  const matchedIds = new Set(
-    customers.map((c) => c.matchedPropertyId).filter(Boolean) as string[],
-  )
-  const freeFilesCount = visibleProperties.filter(
-    (p) => p.status === LISTING_STATUS.ACTIVE && !matchedIds.has(p.id),
-  ).length
-  const rawCustomers = customers.filter(
+  // «درخواست‌های باز» = customers who announced their need (registered stage with
+  // a complete requirement). Half-filled requests are excluded (#7).
+  const openRequests = customers.filter(
     (c) =>
       c.stage === PIPELINE_STAGE.REGISTERED &&
       isRequirementComplete(c.requirement),
   ).length
-  const openRequests = rawCustomers + freeFilesCount
+
+  // Funnel top («فایل‌های مناسب با مشتری») = number of free files in the
+  // needs-matching system that fit at least one registered customer — e.g. 3
+  // files matched to 10 customers shows «۳» (#7).
+  const matchingFiles = matchedFilesCount(visibleProperties, customers)
 
   const funnel: FunnelStage[] = [
-    { key: 'leads', value: openRequests },
+    { key: 'leads', value: matchingFiles },
     { key: 'visits', value: reachedVisit },
-    { key: 'offers', value: reachedOffer },
+    // «مذاکره» mirrors the negotiate column exactly (#7).
+    { key: 'offers', value: todayNegotiations },
     { key: 'deals', value: reachedDeal },
   ]
 
@@ -394,6 +399,8 @@ function buildDashboard(
   return {
     activeFiles,
     openRequests,
+    matchedFiles,
+    todayNegotiations,
     funnel,
     reminders: buildReminders(customers),
     followups: buildFollowups(customers, teamAgents),

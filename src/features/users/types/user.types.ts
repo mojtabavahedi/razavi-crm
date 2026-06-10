@@ -38,6 +38,26 @@ export interface ActivityLogEntry {
   createdAt: string
 }
 
+/** An activity entry enriched with the acting user's name and role — used by the
+ *  cross-user monitoring page («نظارت بر کاربران»). */
+export interface ActivityLogItem extends ActivityLogEntry {
+  userName: string
+  userRole: Role
+}
+
+/** Filter set for the cross-user activity monitor. Dates are inclusive ISO
+ *  `yyyy-mm-dd` bounds matched against the entry's day. */
+export interface ActivityFilters {
+  /** Free-text search over the acting user's name. */
+  search?: string
+  /** Restrict to users of this role. */
+  role?: Role
+  from?: string
+  to?: string
+  /** Team scope: restrict to a senior advisor's team (their id + reports). */
+  managerId?: string
+}
+
 /** Filter set for the user list. */
 export interface UserFilters {
   search?: string

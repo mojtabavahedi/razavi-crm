@@ -18,7 +18,6 @@ import { Button } from '@/shared/components/ui/button'
 import {
   CUSTOMER_SOURCE,
   PIPELINE_STAGE,
-  PIPELINE_STAGES,
   PROPERTY_TYPE,
   TRANSACTION_TYPE,
   isFullAccessRole,
@@ -101,6 +100,14 @@ export function CustomerForm({
   const { data: agents = [] } = useScopedAgents()
   const { user } = useAuth()
   const isEdit = Boolean(customer)
+  // When editing a customer already advanced past «درخواست باز» into the funnel,
+  // the stage field is shown read-only (the dropdown only offers the two
+  // registration choices) so the form can't yank them out of the pipeline (#8).
+  const lockedStage =
+    isEdit &&
+    !!customer &&
+    customer.stage !== PIPELINE_STAGE.INITIAL &&
+    customer.stage !== PIPELINE_STAGE.REGISTERED
   // Full-access roles (مدیر سیستم / مشاور حقوقی) choose the owning advisor (or
   // leave it unassigned). A regular/senior advisor's new customer auto-belongs
   // to them, so the advisor picker is hidden and the owner is set on submit.
@@ -257,14 +264,21 @@ export function CustomerForm({
               </Field>
 
               <Field label={t('fields.stage')} error={errors.stage?.message}>
-                <Select {...register('stage')}>
-                  {/* «ثبت اولیه» first, then the funnel columns. */}
-                  {[PIPELINE_STAGE.INITIAL, ...PIPELINE_STAGES].map((s) => (
-                    <option key={s} value={s}>
-                      {t(`stages.${s}`)}
-                    </option>
-                  ))}
-                </Select>
+                {lockedStage ? (
+                  // A customer already advanced into the funnel keeps their stage
+                  // (the field only offers the two registration choices).
+                  <Input value={t(`stages.${customer!.stage}`)} readOnly />
+                ) : (
+                  <Select {...register('stage')}>
+                    {/* Only two states: «ثبت مشتری» (quick register) and
+                        «درخواست باز» (full need → needs-matching system) (#8). */}
+                    {[PIPELINE_STAGE.INITIAL, PIPELINE_STAGE.REGISTERED].map((s) => (
+                      <option key={s} value={s}>
+                        {t(`stageChoice.${s}`)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
               </Field>
 
               {showAgentField && (
@@ -360,7 +374,10 @@ export function CustomerForm({
             </h3>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={t('fields.transactionType')}>
+              <Field
+                label={t('fields.transactionType')}
+                error={errors.requirement?.transactionType?.message}
+              >
                 <Select {...register('requirement.transactionType', emptyToUndef)}>
                   <option value="">{t('profile.anyType')}</option>
                   {Object.values(TRANSACTION_TYPE).map((tr) => (
@@ -371,7 +388,10 @@ export function CustomerForm({
                 </Select>
               </Field>
 
-              <Field label={t('fields.propertyType')}>
+              <Field
+                label={t('fields.propertyType')}
+                error={errors.requirement?.propertyType?.message}
+              >
                 <Select {...register('requirement.propertyType', emptyToUndef)}>
                   <option value="">{t('profile.anyType')}</option>
                   {Object.values(PROPERTY_TYPE).map((tp) => (
@@ -383,7 +403,10 @@ export function CustomerForm({
               </Field>
             </div>
 
-            <Field label={t('fields.regions')}>
+            <Field
+              label={t('fields.regions')}
+              error={errors.requirement?.regions?.message}
+            >
               <Controller
                 control={control}
                 name="requirement.regions"

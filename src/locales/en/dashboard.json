@@ -4,16 +4,18 @@
   "stats": {
     "activeProperties": "Active Properties",
     "openLeads": "Open Requests",
+    "matchedFiles": "Matched Files",
+    "todayNegotiations": "Today's Negotiations",
     "todayVisits": "Today's Visits",
     "monthlyContracts": "Contracts This Month"
   },
   "salesFunnel": {
-    "title": "Sales Funnel",
+    "title": "Sales Process",
     "subtitle": "Performance this month",
     "stages": {
-      "leads": "Open Requests",
+      "leads": "Matched Files",
       "visits": "Visits",
-      "offers": "Offers",
+      "offers": "Negotiation",
       "deals": "Deals"
     }
   },

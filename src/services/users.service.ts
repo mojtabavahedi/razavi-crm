@@ -2,9 +2,12 @@ import client from './api.client'
 import { USE_MOCK, mockDelay } from './mock'
 import { mockActivity, mockUsers } from './mock/users.mock'
 import { mockAgents } from './mock/customers.mock'
+import { ROLE, type Role } from '@/types/enums'
 import type { Paginated } from '@/types/api.types'
 import type {
+  ActivityFilters,
   ActivityLogEntry,
+  ActivityLogItem,
   ManagedUser,
   UserFilters,
 } from '@/features/users/types/user.types'
@@ -126,6 +129,58 @@ export const usersService = {
     const { data } = await client.get<ActivityLogEntry[]>(
       `/users/${userId}/activity`,
     )
+    return data
+  },
+
+  /** Cross-user activity feed for the monitoring page («نظارت بر کاربران»):
+   *  every action by every user (within scope), enriched with the actor's name
+   *  and role, newest first. Supports name search, role, date-range and team
+   *  scope filters. */
+  async getAllActivity(
+    filters: ActivityFilters = {},
+  ): Promise<ActivityLogItem[]> {
+    if (USE_MOCK) {
+      // Team scope: a senior sees their own + their reports' activity.
+      const allowed = filters.managerId
+        ? new Set(
+            mockUsers
+              .filter(
+                (u) =>
+                  u.id === filters.managerId ||
+                  u.managerId === filters.managerId,
+              )
+              .map((u) => u.id),
+          )
+        : null
+
+      const nameRole = (userId: string): { name: string; role: Role } => {
+        const u = mockUsers.find((m) => m.id === userId)
+        if (u) return { name: u.fullName, role: u.role }
+        const a = mockAgents.find((m) => m.id === userId)
+        return { name: a?.name ?? userId, role: ROLE.AGENT }
+      }
+
+      const q = filters.search?.toLowerCase()
+      const items: ActivityLogItem[] = mockActivity
+        .filter((e) => !allowed || allowed.has(e.userId))
+        .map((e) => {
+          const nr = nameRole(e.userId)
+          return { ...e, userName: nr.name, userRole: nr.role }
+        })
+        .filter((e) => {
+          if (filters.role && e.userRole !== filters.role) return false
+          if (q && !e.userName.toLowerCase().includes(q)) return false
+          const day = e.createdAt.slice(0, 10)
+          if (filters.from && day < filters.from) return false
+          if (filters.to && day > filters.to) return false
+          return true
+        })
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      return mockDelay(items)
+    }
+    const { data } = await client.get<ActivityLogItem[]>('/users/activity', {
+      params: filters,
+    })
     return data
   },
 }

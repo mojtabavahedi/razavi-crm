@@ -30,6 +30,10 @@
     "walk_in": "Walk-in",
     "social": "Social media"
   },
+  "stageChoice": {
+    "initial": "Register customer",
+    "registered": "Open request"
+  },
   "stages": {
     "initial": "Initial registration",
     "registered": "Open request",

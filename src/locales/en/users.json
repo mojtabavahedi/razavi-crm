@@ -63,5 +63,22 @@
       "delete": "Deleted",
       "contract": "Created a contract"
     }
+  },
+  "monitoring": {
+    "title": "User Monitoring",
+    "subtitle": "Every user action across the system with its exact timestamp",
+    "empty": "No activity matches the filters",
+    "filters": {
+      "search": "Search user name...",
+      "allRoles": "All roles",
+      "from": "From date",
+      "to": "To date",
+      "reset": "Clear filters"
+    },
+    "table": {
+      "user": "User",
+      "action": "Action",
+      "datetime": "Date & time"
+    }
   }
 }
