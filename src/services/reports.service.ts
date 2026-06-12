@@ -15,6 +15,8 @@ import {
 import type {
   AgentPerformance,
   CommissionSettlement,
+  PropertyTypeBreakdown,
+  RegionBreakdown,
   ReportRange,
   ReportsData,
   RevenuePoint,
@@ -58,6 +60,12 @@ function buildReports(range: ReportRange): ReportsData {
     (sum, c) => sum + computeCommission(c).subtotal,
     0,
   )
+  const totalVolume = signed.reduce((sum, c) => sum + dealVolume(c), 0)
+  const avgDealSize = signed.length
+    ? Math.round(totalVolume / signed.length)
+    : 0
+  const rentContracts = signed.filter((c) => isRentLikeTransaction(c.type)).length
+  const saleContracts = signed.length - rentContracts
   // Pending commission = every advisor's own share + senior override on team deals.
   const pendingCommission = signed.reduce((sum, c) => {
     const com = computeCommission(c)
@@ -124,13 +132,17 @@ function buildReports(range: ReportRange): ReportsData {
     .filter((r) => r.total > 0)
     .sort((a, b) => b.total - a.total)
 
-  // Bucket revenue + contract count by calendar month.
-  const buckets = new Map<string, { revenue: number; contracts: number }>()
+  // Bucket revenue + contract count + volume by calendar month.
+  const buckets = new Map<
+    string,
+    { revenue: number; contracts: number; volume: number }
+  >()
   for (const c of signed) {
     const key = c.signedAt.slice(0, 7) // yyyy-mm
-    const bucket = buckets.get(key) ?? { revenue: 0, contracts: 0 }
+    const bucket = buckets.get(key) ?? { revenue: 0, contracts: 0, volume: 0 }
     bucket.revenue += computeCommission(c).subtotal
     bucket.contracts += 1
+    bucket.volume += dealVolume(c)
     buckets.set(key, bucket)
   }
   const revenuePoints: RevenuePoint[] = [...buckets.entries()]
@@ -139,13 +151,55 @@ function buildReports(range: ReportRange): ReportsData {
       month: `${key}-01T00:00:00Z`,
       revenue: v.revenue,
       contracts: v.contracts,
+      volume: v.volume,
     }))
 
+  // Breakdown by property type (joined via the file bank) — نوع ملک.
+  const typeMap = new Map<string, PropertyTypeBreakdown>()
+  for (const c of signed) {
+    const prop = mockProperties.find((p) => p.id === c.propertyId)
+    const key = prop?.propertyType ?? 'unknown'
+    const row =
+      typeMap.get(key) ??
+      ({ propertyType: key, contracts: 0, volume: 0, commission: 0 } as PropertyTypeBreakdown)
+    row.contracts += 1
+    row.volume += dealVolume(c)
+    row.commission += computeCommission(c).subtotal
+    typeMap.set(key, row)
+  }
+  const byPropertyType = [...typeMap.values()].sort(
+    (a, b) => b.volume - a.volume,
+  )
+
+  // Breakdown by district (region) — منطقه.
+  const regionMap = new Map<string, RegionBreakdown>()
+  for (const c of signed) {
+    const prop = mockProperties.find((p) => p.id === c.propertyId)
+    const key = prop?.region ?? '—'
+    const row =
+      regionMap.get(key) ?? ({ region: key, contracts: 0, volume: 0 } as RegionBreakdown)
+    row.contracts += 1
+    row.volume += dealVolume(c)
+    regionMap.set(key, row)
+  }
+  const byRegion = [...regionMap.values()].sort((a, b) => b.volume - a.volume)
+
   return {
-    kpis: { activeFiles, signedContracts: signed.length, revenue, pendingCommission },
+    kpis: {
+      activeFiles,
+      signedContracts: signed.length,
+      revenue,
+      pendingCommission,
+      totalVolume,
+      avgDealSize,
+      saleContracts,
+      rentContracts,
+    },
     performance,
     revenue: revenuePoints,
     settlement,
+    byPropertyType,
+    byRegion,
   }
 }
 

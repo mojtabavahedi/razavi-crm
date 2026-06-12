@@ -6,6 +6,7 @@ import {
   FileText,
   Sparkles,
   Handshake,
+  Target,
 } from 'lucide-react'
 import { toPersianDigits } from '@/shared/utils/persian'
 import { SalesFunnel } from './SalesFunnel'
@@ -71,6 +72,11 @@ export function AdvisorDashboard({ data }: AdvisorDashboardProps) {
         />
         <StatCard label={t('stats.todayVisits')} value={num(visits)} icon={CalendarCheck} />
         <StatCard label={t('stats.monthlyContracts')} value={num(deals)} icon={FileText} />
+        <StatCard
+          label={t('stats.needsMatchFiles')}
+          value={num(data.needsMatchFiles)}
+          icon={Target}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

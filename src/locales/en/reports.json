@@ -1,12 +1,29 @@
 {
   "title": "Management Reports",
   "subtitle": "Key indicators, advisor performance and commission ready for settlement",
-  "export": "Export",
+  "export": {
+    "csv": "Export",
+    "excel": "Full Excel export",
+    "kpiSection": "Key indicators",
+    "metric": "Metric",
+    "value": "Value"
+  },
   "kpi": {
     "activeFiles": "Active Listings",
     "signedContracts": "Signed Contracts",
     "revenue": "Agency Revenue",
-    "pendingCommission": "Pending Commission"
+    "pendingCommission": "Pending Commission",
+    "totalVolume": "Total deal volume",
+    "avgDealSize": "Average deal size",
+    "saleContracts": "Sale contracts",
+    "rentContracts": "Rent contracts"
+  },
+  "breakdown": {
+    "byTypeTitle": "Breakdown by property type",
+    "byRegionTitle": "Breakdown by district",
+    "propertyType": "Property type",
+    "region": "District",
+    "unknownType": "Unknown"
   },
   "range": {
     "from": "From",

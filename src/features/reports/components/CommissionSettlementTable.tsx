@@ -93,7 +93,7 @@ export function CommissionSettlementTable({
           disabled={rows.length === 0}
         >
           <Download className="h-4 w-4" />
-          {t('export')}
+          {t('export.csv')}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">

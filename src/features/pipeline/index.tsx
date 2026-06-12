@@ -1,17 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Inbox } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  DndContext,
-  DragOverlay,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type DragStartEvent,
-} from '@dnd-kit/core'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { Select } from '@/shared/components/ui/select'
 import { Label } from '@/shared/components/ui/label'
@@ -26,7 +16,6 @@ import {
   APPROVAL_STATUS,
   INTERACTION_TYPE,
   PIPELINE_STAGE,
-  PIPELINE_STAGES,
   ROLE,
   TRANSACTION_TYPE,
   isPendingApproval,
@@ -49,20 +38,20 @@ import type { ContractFormValues } from '@/features/contracts/schemas/contract.s
 import type { Contract } from '@/features/contracts/types/contract.types'
 import { useProperties } from '@/features/properties/hooks/useProperties'
 import type { Property } from '@/features/properties/types/property.types'
-import { KanbanColumn } from './components/KanbanColumn'
-import { KanbanCard } from './components/KanbanCard'
+import { DealGroupCard } from './components/DealGroupCard'
 import { DeleteLeadDialog } from './components/DeleteLeadDialog'
 import { VisitDetailsDialog } from './components/VisitDetailsDialog'
 import { StageNoteDialog } from './components/StageNoteDialog'
+import { BOARD_STAGES, nextStage } from './boardStages'
 
 type RoleFilter = '' | typeof ROLE.AGENT | typeof ROLE.SENIOR
 
-/** Board columns — the full funnel except «درخواست باز», which now lives in the
- *  needs-matching system; customers enter the board at «فایل مناسب با مشتری»
- *  once a file is matched to them there (#4). */
-const BOARD_STAGES = PIPELINE_STAGES.filter(
-  (s) => s !== PIPELINE_STAGE.REGISTERED,
-)
+/** A property file and the customers competing for it (#4). */
+interface DealGroup {
+  key: string
+  property?: Property
+  customers: Customer[]
+}
 
 export default function PipelinePage() {
   const { t } = useTranslation(['pipeline', 'users'])
@@ -118,7 +107,7 @@ export default function PipelinePage() {
   }, [agents])
 
   // Approval requests for customers that reached the contract stage — shown as
-  // a status badge on the contract-column cards.
+  // a status badge on the contract-stage rows.
   const { data: approvals = [] } = useApprovals({})
   const approvalsByCustomer = useMemo(() => {
     const map = new Map<string, ContractApproval>()
@@ -126,7 +115,6 @@ export default function PipelinePage() {
     return map
   }, [approvals])
 
-  const [activeCustomer, setActiveCustomer] = useState<Customer | null>(null)
   const [viewApproval, setViewApproval] = useState<ContractApproval | null>(null)
   // The lead targeted for removal (with a recorded reason).
   const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null)
@@ -135,38 +123,28 @@ export default function PipelinePage() {
   const [contractPrefill, setContractPrefill] =
     useState<Partial<ContractFormValues>>()
   const [approvalCustomer, setApprovalCustomer] = useState<Customer | null>(null)
-  // A pending move into the contract column awaiting the user's confirmation —
-  // the move is irreversible (no delete / drag-back), so it must be confirmed.
+  // A pending advance into the contract stage awaiting the user's confirmation —
+  // the move is irreversible, so it must be confirmed first.
   const [pendingContract, setPendingContract] = useState<{
     customer: Customer
     prevStage: PipelineStage
   } | null>(null)
-  // A move into the «بازدید» column awaiting the required visit date/time form.
+  // An advance into the «بازدید» stage awaiting the required visit date/time form.
   const [visitTarget, setVisitTarget] = useState<Customer | null>(null)
-  // A move into any other (non-visit, non-contract) column awaiting an optional
-  // stage note before it's committed.
+  // An advance into any other (non-visit, non-contract) stage awaiting an
+  // optional stage note before it's committed.
   const [stageNoteTarget, setStageNoteTarget] = useState<{
     customer: Customer
     stage: PipelineStage
   } | null>(null)
-  // Stage the contract-stage customer came from, so the card can be sent back
-  // if the deal form is dismissed without registering the contract.
+  // Stage the contract-stage customer came from, so the row can be sent back if
+  // the deal form is dismissed without registering the contract.
   const [contractPrevStage, setContractPrevStage] = useState<PipelineStage | null>(
     null,
   )
   // Set the moment the form successfully creates a contract, so the open-change
   // handler knows the move was confirmed and must not be reverted.
   const contractCreatedRef = useRef(false)
-
-  // Mouse drags start after an 8px move; touch drags require a short press-and-
-  // hold (delay) so that a horizontal swipe scrolls the board on mobile instead
-  // of grabbing a card. This keeps the funnel horizontally scrollable on phones.
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 8 },
-    }),
-  )
 
   const customers = useMemo(() => {
     const all = data?.data ?? []
@@ -179,78 +157,80 @@ export default function PipelinePage() {
     )
   }, [data, roleFilter, seniorIds])
 
-  const byStage = useMemo(() => {
-    const groups = {} as Record<PipelineStage, Customer[]>
-    for (const stage of BOARD_STAGES) groups[stage] = []
-    for (const c of customers) {
-      if (groups[c.stage]) groups[c.stage].push(c)
+  // Only customers that live on the board (the funnel except «درخواست باز»). A
+  // contract-stage customer drops off once its approval is finalized — it then
+  // lives in قراردادها (a row with no approval yet stays: mid-registration).
+  const boardCustomers = useMemo(
+    () =>
+      customers.filter((c) => {
+        if (!BOARD_STAGES.includes(c.stage)) return false
+        if (c.stage === PIPELINE_STAGE.CONTRACT) {
+          const approval = approvalsByCustomer.get(c.id)
+          return !approval || isPendingApproval(approval.status)
+        }
+        return true
+      }),
+    [customers, approvalsByCustomer],
+  )
+
+  // Group the board customers by the file they're pursuing (#4). Files with the
+  // most competing customers come first; customers without a file go last.
+  const groups = useMemo<DealGroup[]>(() => {
+    const byProperty = new Map<string, Customer[]>()
+    const noFile: Customer[] = []
+    for (const c of boardCustomers) {
+      if (c.matchedPropertyId) {
+        const arr = byProperty.get(c.matchedPropertyId) ?? []
+        arr.push(c)
+        byProperty.set(c.matchedPropertyId, arr)
+      } else {
+        noFile.push(c)
+      }
     }
-    // The contract column shows only deals still awaiting approval; once a
-    // contract is approved or rejected it drops off the board (it remains in
-    // قراردادها). A card with no approval yet stays (it's mid-registration).
-    groups[PIPELINE_STAGE.CONTRACT] = groups[PIPELINE_STAGE.CONTRACT].filter(
-      (c) => {
-        const approval = approvalsByCustomer.get(c.id)
-        return !approval || isPendingApproval(approval.status)
-      },
-    )
-    return groups
-  }, [customers, approvalsByCustomer])
+    const result: DealGroup[] = [...byProperty.entries()]
+      .map(([pid, list]) => ({
+        key: pid,
+        property: propertyById.get(pid),
+        // Within a file, show the furthest-along customers first.
+        customers: list.sort(
+          (a, b) =>
+            BOARD_STAGES.indexOf(b.stage) - BOARD_STAGES.indexOf(a.stage),
+        ),
+      }))
+      .sort(
+        (a, b) =>
+          b.customers.length - a.customers.length ||
+          (a.property?.code ?? '').localeCompare(b.property?.code ?? ''),
+      )
+    if (noFile.length) result.push({ key: '__none__', customers: noFile })
+    return result
+  }, [boardCustomers, propertyById])
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveCustomer(customers.find((c) => c.id === event.active.id) ?? null)
-  }
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    setActiveCustomer(null)
-    const { active, over } = event
-    if (!over) return
-    const customer = customers.find((c) => c.id === active.id)
-    if (!customer) return
-
-    const stage = over.id as PipelineStage
-    if (customer.stage === stage) return
-
-    // A deal that already reached the contract column is final — it cannot be
-    // dragged back to an earlier stage (the contract-column cards are locked,
-    // but guard here too in case a drop still fires).
+  // Advance a customer one stage forward (button replaces drag — #2). Routes
+  // through the same confirmation flows as before so all the logic is preserved.
+  const advanceCustomer = (customer: Customer) => {
     if (customer.stage === PIPELINE_STAGE.CONTRACT) return
-
-    const STAGE_ORDER = PIPELINE_STAGES.indexOf(stage)
-    const CUR_ORDER = PIPELINE_STAGES.indexOf(customer.stage)
-
-    // The funnel only moves forward one step at a time. Backward moves to any
-    // earlier (board) stage stay allowed (#3).
-    if (STAGE_ORDER > CUR_ORDER + 1) return
-
-    // A customer whose matched file is still only requested (تیکت تخصیص) can't
-    // advance past «فایل مناسب» until the senior approves the allocation (#7).
+    const upcoming = nextStage(customer.stage)
+    if (!upcoming) return
+    // A matched file that's still only requested can't advance past «فایل مناسب».
     if (
       customer.matchedPending &&
-      customer.stage === PIPELINE_STAGE.MATCHED_FILE &&
-      STAGE_ORDER > CUR_ORDER
+      customer.stage === PIPELINE_STAGE.MATCHED_FILE
     ) {
       return
     }
-
-    // Reaching the contract stage is irreversible, so ask the user to confirm
-    // before anything moves. The actual move + contract form happen on confirm.
-    if (stage === PIPELINE_STAGE.CONTRACT) {
+    if (upcoming === PIPELINE_STAGE.CONTRACT) {
       setPendingContract({ customer, prevStage: customer.stage })
       return
     }
-
-    // Entering the «بازدید» column requires the exact visit date/time first.
-    if (stage === PIPELINE_STAGE.VISIT) {
+    if (upcoming === PIPELINE_STAGE.VISIT) {
       setVisitTarget(customer)
       return
     }
-
-    // Any other column asks for an optional stage note before committing.
-    setStageNoteTarget({ customer, stage })
+    setStageNoteTarget({ customer, stage: upcoming })
   }
 
-  // Confirmed move into «بازدید»: record the visit details, then move.
+  // Confirmed advance into «بازدید»: record the visit details, then move.
   const confirmVisit = (date: string, time: string) => {
     if (!visitTarget) return
     const customer = visitTarget
@@ -266,7 +246,7 @@ export default function PipelinePage() {
     })
   }
 
-  // Confirmed move into another column: move + log the (optional) stage note.
+  // Confirmed advance into another stage: move + log the (optional) stage note.
   const confirmStageNote = (note: string) => {
     if (!stageNoteTarget) return
     const { customer, stage } = stageNoteTarget
@@ -282,10 +262,9 @@ export default function PipelinePage() {
     })
   }
 
-  // Confirmed move into the contract column: commit the stage change and open
-  // the contract form so the deal can be registered. This applies to everyone,
-  // including the system manager — if the form is dismissed without registering
-  // the contract, the card returns to its previous column.
+  // Confirmed advance into the contract stage: commit the stage change and open
+  // the contract form so the deal can be registered. If the form is dismissed
+  // without registering the contract, the row returns to its previous stage.
   const confirmContractMove = () => {
     if (!pendingContract) return
     const { customer, prevStage } = pendingContract
@@ -294,7 +273,7 @@ export default function PipelinePage() {
     moveStage.mutate({ id: customer.id, stage: PIPELINE_STAGE.CONTRACT })
 
     // A customer that already has an open (non-rejected) approval just settles
-    // in the column — no new contract form needed.
+    // in the stage — no new contract form needed.
     const existing = approvalsByCustomer.get(customer.id)
     if (existing && existing.status !== APPROVAL_STATUS.REJECTED) return
 
@@ -340,8 +319,8 @@ export default function PipelinePage() {
     }
   }
 
-  // Closing the contract form without a successful create sends the card back
-  // to the column it was dragged from (requirements: contract data is mandatory).
+  // Closing the contract form without a successful create sends the row back to
+  // the stage it was advanced from (contract data is mandatory).
   const handleContractFormOpenChange = (open: boolean) => {
     setContractFormOpen(open)
     if (open) return
@@ -383,40 +362,25 @@ export default function PipelinePage() {
         <div className="flex justify-center py-16 text-muted-foreground">
           <Loader2 className="h-8 w-8 animate-spin" />
         </div>
+      ) : groups.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-muted-foreground">
+          <Inbox className="h-8 w-8" />
+          <p className="text-sm">{t('emptyBoard')}</p>
+        </div>
       ) : (
-        <DndContext
-          sensors={sensors}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-        >
-          <div className="flex gap-4 overflow-x-auto pb-2">
-            {BOARD_STAGES.map((stage) => (
-              <KanbanColumn
-                key={stage}
-                stage={stage}
-                customers={byStage[stage]}
-                approvalsByCustomer={
-                  stage === PIPELINE_STAGE.CONTRACT
-                    ? approvalsByCustomer
-                    : undefined
-                }
-                onViewApproval={setViewApproval}
-                propertyById={propertyById}
-                onDelete={
-                  stage === PIPELINE_STAGE.CONTRACT ? undefined : setDeleteTarget
-                }
-              />
-            ))}
-          </div>
-
-          <DragOverlay>
-            {activeCustomer ? (
-              <div className="w-[260px] rotate-2">
-                <KanbanCard customer={activeCustomer} />
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
+        <div className="space-y-4">
+          {groups.map((group) => (
+            <DealGroupCard
+              key={group.key}
+              property={group.property}
+              customers={group.customers}
+              approvalsByCustomer={approvalsByCustomer}
+              onViewApproval={setViewApproval}
+              onAdvance={advanceCustomer}
+              onDelete={setDeleteTarget}
+            />
+          ))}
+        </div>
       )}
 
       <ContractForm

@@ -7,7 +7,8 @@
     "matchedFiles": "Matched Files",
     "todayNegotiations": "Today's Negotiations",
     "todayVisits": "Today's Visits",
-    "monthlyContracts": "Contracts This Month"
+    "monthlyContracts": "Contracts This Month",
+    "needsMatchFiles": "Needs Matching"
   },
   "salesFunnel": {
     "title": "Sales Process",

@@ -7,7 +7,8 @@
     "matchedFiles": "فایل‌های مناسب با مشتری",
     "todayNegotiations": "مذاکرات امروز",
     "todayVisits": "بازدیدهای امروز",
-    "monthlyContracts": "قراردادهای ماه"
+    "monthlyContracts": "قراردادهای ماه",
+    "needsMatchFiles": "سیستم تطبیق نیاز"
   },
   "salesFunnel": {
     "title": "فرایند فروش",

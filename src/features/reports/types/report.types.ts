@@ -1,3 +1,5 @@
+import type { PropertyType } from '@/types/enums'
+
 /** Date range for a report query (ISO `yyyy-mm-dd`, inclusive). */
 export interface ReportRange {
   from: string
@@ -14,6 +16,29 @@ export interface ReportKpis {
   revenue: number
   /** Advisor commission awaiting settlement (پورسانت آماده تسویه), in تومان. */
   pendingCommission: number
+  /** Total deal volume of signed contracts in range (ارزش کل معاملات), تومان. */
+  totalVolume: number
+  /** Average deal size (میانگین ارزش معامله), تومان. */
+  avgDealSize: number
+  /** Number of sale contracts (معاملات فروش). */
+  saleContracts: number
+  /** Number of rent-like contracts (معاملات رهن و اجاره). */
+  rentContracts: number
+}
+
+/** Contracts + volume broken down by property type (تفکیک بر اساس نوع ملک). */
+export interface PropertyTypeBreakdown {
+  propertyType: PropertyType | 'unknown'
+  contracts: number
+  volume: number
+  commission: number
+}
+
+/** Contracts + volume broken down by district (تفکیک بر اساس منطقه). */
+export interface RegionBreakdown {
+  region: string
+  contracts: number
+  volume: number
 }
 
 /** One advisor's performance over the range. */
@@ -33,6 +58,8 @@ export interface RevenuePoint {
   month: string
   revenue: number
   contracts: number
+  /** Total deal volume closed that month (ارزش معاملات), تومان. */
+  volume: number
 }
 
 /** A settlement row — what the agency owes one advisor. */
@@ -56,4 +83,6 @@ export interface ReportsData {
   performance: AgentPerformance[]
   revenue: RevenuePoint[]
   settlement: CommissionSettlement[]
+  byPropertyType: PropertyTypeBreakdown[]
+  byRegion: RegionBreakdown[]
 }

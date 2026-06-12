@@ -1,6 +1,11 @@
 {
-  "title": "Pipeline",
-  "description": "Drag a customer card to move it between stages",
+  "title": "Sales Process",
+  "description": "Each property with the customers pursuing it; advance a customer through the funnel with the \"Next stage\" button",
+  "advance": "Next stage",
+  "advanceTo": "Move to \"{{stage}}\"",
+  "competingCustomers": "{{display}} customers in progress",
+  "noFileGroup": "No linked file",
+  "emptyBoard": "Nothing in the sales process",
   "stages": {
     "initial": "Initial registration",
     "registered": "Open request",

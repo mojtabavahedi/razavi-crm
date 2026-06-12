@@ -101,8 +101,8 @@ function withLabels(payload: ContractPayload): {
 
 let contractSeq = 4100
 // Sequential contract numbers (شماره قرارداد) auto-assigned on create, e.g.
-// ۱۴۰۵-۰۰۶. Starts after the seeded ۱۴۰۵-۰۰۵.
-let numberSeq = 5
+// ۱۴۰۵-۰۱۵. Starts after the seeded ۱۴۰۵-۰۱۴.
+let numberSeq = 14
 function nextContractNumber(): string {
   numberSeq += 1
   return `۱۴۰۵-${toPersianDigits(String(numberSeq).padStart(3, '0'))}`

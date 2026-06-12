@@ -117,6 +117,9 @@ export interface DashboardData {
   matchedFiles: number
   /** «مذاکرات امروز» — customers in the negotiate pipeline column (#7). */
   todayNegotiations: number
+  /** «سیستم تطبیق نیاز» — number of free files the needs-matching system pairs
+   *  with at least one registered customer (count of matched ملک‌ها). */
+  needsMatchFiles: number
   funnel: FunnelStage[]
   reminders: Reminder[]
   /** Per-advisor open-request follow-ups for admin/senior (requirement #14). */
@@ -401,6 +404,7 @@ function buildDashboard(
     openRequests,
     matchedFiles,
     todayNegotiations,
+    needsMatchFiles: matchingFiles,
     funnel,
     reminders: buildReminders(customers),
     followups: buildFollowups(customers, teamAgents),

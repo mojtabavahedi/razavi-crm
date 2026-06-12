@@ -1,12 +1,29 @@
 {
   "title": "گزارش‌های مدیریتی",
   "subtitle": "شاخص‌های کلیدی، عملکرد مشاوران و پورسانت آماده تسویه",
-  "export": "خروجی",
+  "export": {
+    "csv": "خروجی",
+    "excel": "خروجی کامل اکسل",
+    "kpiSection": "شاخص‌های کلیدی",
+    "metric": "شاخص",
+    "value": "مقدار"
+  },
   "kpi": {
     "activeFiles": "فایل‌های فعال",
     "signedContracts": "قراردادهای منعقدشده",
     "revenue": "درآمد آژانس",
-    "pendingCommission": "پورسانت آماده تسویه"
+    "pendingCommission": "پورسانت آماده تسویه",
+    "totalVolume": "ارزش کل معاملات",
+    "avgDealSize": "میانگین ارزش معامله",
+    "saleContracts": "معاملات فروش",
+    "rentContracts": "معاملات رهن و اجاره"
+  },
+  "breakdown": {
+    "byTypeTitle": "تفکیک بر اساس نوع ملک",
+    "byRegionTitle": "تفکیک بر اساس منطقه",
+    "propertyType": "نوع ملک",
+    "region": "منطقه",
+    "unknownType": "نامشخص"
   },
   "range": {
     "from": "از تاریخ",

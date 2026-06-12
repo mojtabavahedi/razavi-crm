@@ -18,6 +18,16 @@
     "education": "Training",
     "openMenu": "Open menu"
   },
+  "notifications": {
+    "open": "Notifications",
+    "title": "Requests & tickets",
+    "empty": "No new notifications",
+    "types": {
+      "approval": "Contract awaiting approval",
+      "edit": "Contract edit request",
+      "assignment": "File assignment request"
+    }
+  },
   "date": {
     "today": "Today",
     "prevMonth": "Previous month",
