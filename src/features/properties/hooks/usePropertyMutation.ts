@@ -8,6 +8,7 @@ import { ACTIVITY_ACTION } from '@/types/enums'
 import type { PropertyPayload } from '../schemas/property.schema'
 import type { PropertyAssignment } from '../types/property.types'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
+import { reportKeys } from '@/features/reports/hooks/useReports'
 import { propertyKeys } from './useProperties'
 
 /** Create / update / delete mutations with list cache invalidation and
@@ -21,6 +22,8 @@ export function usePropertyMutation() {
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: propertyKeys.all })
     qc.invalidateQueries({ queryKey: dashboardKeys.all })
+    // The active-files KPI in the management reports tracks the property bank.
+    qc.invalidateQueries({ queryKey: reportKeys.all })
   }
 
   const onError = () => toast({ variant: 'error', title: t('form.error') })

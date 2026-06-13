@@ -9,6 +9,7 @@ import type { Customer } from '@/features/customers/types/customer.types'
 import { contractKeys } from '@/features/contracts/hooks/useContracts'
 import { propertyKeys } from '@/features/properties/hooks/useProperties'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
+import { reportKeys } from '@/features/reports/hooks/useReports'
 import { approvalKeys } from './useApprovals'
 
 /** Create (triggered by a contract-stage move) + approve/reject decisions. */
@@ -24,8 +25,9 @@ export function useApprovalMutation() {
     qc.invalidateQueries({ queryKey: contractKeys.all })
     qc.invalidateQueries({ queryKey: propertyKeys.all })
     // A decision can sign/cancel a contract and free/reserve a property, all of
-    // which feed the dashboard — keep it in sync too.
+    // which feed the dashboard and the management reports — keep both in sync.
     qc.invalidateQueries({ queryKey: dashboardKeys.all })
+    qc.invalidateQueries({ queryKey: reportKeys.all })
   }
 
   const onError = () => toast({ variant: 'error', title: t('toast.error') })

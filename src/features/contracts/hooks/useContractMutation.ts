@@ -7,6 +7,7 @@ import { useAuth } from '@/shared/hooks/useAuth'
 import { ACTIVITY_ACTION } from '@/types/enums'
 import { propertyKeys } from '@/features/properties/hooks/useProperties'
 import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
+import { reportKeys } from '@/features/reports/hooks/useReports'
 import type { ContractPayload } from '../schemas/contract.schema'
 import { contractKeys } from './useContracts'
 
@@ -23,6 +24,8 @@ export function useContractMutation() {
     qc.invalidateQueries({ queryKey: propertyKeys.all })
     // Revenue, deal counts and KPIs on the dashboard derive from contracts.
     qc.invalidateQueries({ queryKey: dashboardKeys.all })
+    // Management reports (revenue, performance, settlement, breakdowns) too.
+    qc.invalidateQueries({ queryKey: reportKeys.all })
   }
 
   const onError = () => toast({ variant: 'error', title: t('form.error') })

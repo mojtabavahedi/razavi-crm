@@ -284,14 +284,9 @@ function buildDashboard(
       })
     : signed
 
-  // Funnel reach per pipeline stage.
-  const visitStages: PipelineStage[] = [
-    PIPELINE_STAGE.VISIT,
-    PIPELINE_STAGE.NEGOTIATE,
-    PIPELINE_STAGE.CONTRACT,
-  ]
-  const reachedVisit = customers.filter((c) =>
-    visitStages.includes(c.stage),
+  // «بازدیدها» = customers currently sitting in the بازدید stage of the funnel.
+  const atVisit = customers.filter(
+    (c) => c.stage === PIPELINE_STAGE.VISIT,
   ).length
   const reachedDeal = customers.filter(
     (c) => c.stage === PIPELINE_STAGE.CONTRACT,
@@ -320,14 +315,27 @@ function buildDashboard(
       isRequirementComplete(c.requirement),
   ).length
 
-  // Funnel top («فایل‌های مناسب با مشتری») = number of free files in the
-  // needs-matching system that fit at least one registered customer — e.g. 3
-  // files matched to 10 customers shows «۳» (#7).
+  // Funnel top («ملک‌های فرآیند فروش») = number of distinct property files that
+  // have at least one customer at any board stage of the sales process (every
+  // ملک present in the pipeline counts once, regardless of how many customers
+  // pursue it).
+  const pipelineProperties = new Set(
+    customers
+      .filter(
+        (c) =>
+          c.stage !== PIPELINE_STAGE.REGISTERED && Boolean(c.matchedPropertyId),
+      )
+      .map((c) => c.matchedPropertyId as string),
+  ).size
+
+  // «سیستم تطبیق نیاز» card = free files the needs-matching system pairs with at
+  // least one registered customer — e.g. 3 files matched to 10 customers ⇒ «۳».
   const matchingFiles = matchedFilesCount(visibleProperties, customers)
 
   const funnel: FunnelStage[] = [
-    { key: 'leads', value: matchingFiles },
-    { key: 'visits', value: reachedVisit },
+    { key: 'leads', value: pipelineProperties },
+    // «بازدیدها» = customers currently in the بازدید stage (#7).
+    { key: 'visits', value: atVisit },
     // «مذاکره» mirrors the negotiate column exactly (#7).
     { key: 'offers', value: todayNegotiations },
     { key: 'deals', value: reachedDeal },

@@ -8,6 +8,7 @@ import { recordActivity } from '@/services/mock/users.mock'
 import { ACTIVITY_ACTION, ROLE } from '@/types/enums'
 import type { Customer } from '@/features/customers/types/customer.types'
 import { customerKeys } from '@/features/customers/hooks/useCustomers'
+import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import { leadDeletionKeys } from './useLeadDeletions'
 
 /** Record a deletion reason and remove the lead. Invalidates both the customer
@@ -40,6 +41,8 @@ export function useLeadDeletionMutation() {
       })
       qc.invalidateQueries({ queryKey: customerKeys.all })
       qc.invalidateQueries({ queryKey: leadDeletionKeys.all })
+      // Removing a lead changes the funnel/open-request counts on the dashboard.
+      qc.invalidateQueries({ queryKey: dashboardKeys.all })
       toast({ variant: 'success', title: t('toast.deleted') })
     },
     onError: () => toast({ variant: 'error', title: t('toast.error') }),

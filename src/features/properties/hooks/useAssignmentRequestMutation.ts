@@ -10,6 +10,8 @@ import { useAuth } from '@/shared/hooks/useAuth'
 import { useDisplayName } from '@/shared/hooks/useDisplayName'
 import { ACTIVITY_ACTION, ROLE } from '@/types/enums'
 import type { Property } from '../types/property.types'
+import { customerKeys } from '@/features/customers/hooks/useCustomers'
+import { dashboardKeys } from '@/features/dashboard/hooks/useDashboardData'
 import { propertyKeys } from './useProperties'
 import { assignmentRequestKeys } from './useAssignmentRequests'
 
@@ -23,6 +25,10 @@ export function useAssignmentRequestMutation() {
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: assignmentRequestKeys.all })
     qc.invalidateQueries({ queryKey: propertyKeys.all })
+    // Approving allocates a file (clears a customer's «در انتظار تخصیص» flag),
+    // which moves the funnel forward — refresh customers + the dashboard too.
+    qc.invalidateQueries({ queryKey: customerKeys.all })
+    qc.invalidateQueries({ queryKey: dashboardKeys.all })
   }
   const onError = () =>
     toast({ variant: 'error', title: t('form.error') })
