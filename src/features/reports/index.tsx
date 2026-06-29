@@ -127,7 +127,7 @@ export default function ReportsPage() {
   const handleExportExcel = () => {
     if (!data) return
     const title = `${t('title')} — ${range.from} / ${range.to}`
-    exportExcel(`razavi-report-${range.from}_${range.to}`, title, buildSections(data))
+    exportExcel(`report-${range.from}_${range.to}`, title, buildSections(data))
   }
 
   return (

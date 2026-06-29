@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeContext, type Theme } from '@/app/store/themeContext'
 
-const STORAGE_KEY = 'razavi_crm_theme'
+const STORAGE_KEY = 'crm_theme'
 
 function getInitialTheme(): Theme {
   const stored = localStorage.getItem(STORAGE_KEY) as Theme | null

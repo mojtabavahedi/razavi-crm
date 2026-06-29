@@ -1,4 +1,4 @@
-# CRM املاک رضوی — Frontend
+# CRM املاک — Frontend
 
 پایه‌ی پروژه (فاز صفر: زیرساخت). دوزبانه (فارسی RTL پیش‌فرض / انگلیسی LTR).
 
@@ -33,7 +33,7 @@ npm run typecheck  # بررسی تایپ
 | `admin@test.com`  | مدیر سیستم              | **همه‌چیز** + گزارش‌های مدیریتی + مدیریت کامل کاربران    |
 | `legal@test.com`  | مشاور حقوقی             | دسترسی کامل مثل مدیر سیستم، اما در «کاربران» فقط مشاهده‌ای |
 
-> هر ایمیل دیگری (مثل `ali@razavi.local`) به‌صورت پیش‌فرض `admin` در نظر گرفته می‌شود.
+> هر ایمیل دیگری (مثل `ali@example.local`) به‌صورت پیش‌فرض `admin` در نظر گرفته می‌شود.
 
 ### مدل نقش‌ها و محدودسازی داده
 
@@ -59,10 +59,10 @@ push کنید:
 
 ```bash
 # با GitHub CLI (ساده‌ترین راه — مخزن را خصوصی می‌سازد و همان‌جا push می‌کند)
-gh repo create razavi-crm --private --source=. --remote=origin --push
+gh repo create real-estate-crm --private --source=. --remote=origin --push
 
 # یا به‌صورت دستی: اول روی github.com یک مخزن Private خالی بسازید، سپس:
-git remote add origin https://github.com/<USERNAME>/razavi-crm.git
+git remote add origin https://github.com/<USERNAME>/real-estate-crm.git
 git branch -M main
 git push -u origin main
 ```
@@ -77,7 +77,7 @@ git push -u origin main
    - Build command: `npm run build`
    - Publish directory: `dist`
    - متغیرهای محیطی دمو (`VITE_USE_MOCK=true`, `VITE_USE_MOCK_AUTH=true`) از همان فایل اعمال می‌شوند.
-۴. **Deploy** را بزنید. پس از اتمام، یک آدرس عمومی مثل `https://razavi-crm.netlify.app` می‌گیرید
+۴. **Deploy** را بزنید. پس از اتمام، یک آدرس عمومی مثل `https://real-estate-crm.netlify.app` می‌گیرید
    که می‌توانید آن را در اختیار دیگران بگذارید (از Site settings می‌توانید نام دلخواه تنظیم کنید).
 
 > هر `git push` بعدی روی شاخه‌ی `main` به‌صورت خودکار یک دیپلوی جدید روی همان لینک ایجاد می‌کند.

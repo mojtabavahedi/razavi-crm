@@ -16,8 +16,8 @@ import type {
 export const mockUsers: ManagedUser[] = [
   {
     id: 'u-1',
-    fullName: 'علی رضوی',
-    email: 'admin@razavi.local',
+    fullName: 'علی احمدی',
+    email: 'admin@example.local',
     phone: '09120000001',
     role: ROLE.ADMIN,
     status: USER_STATUS.ACTIVE,
@@ -27,7 +27,7 @@ export const mockUsers: ManagedUser[] = [
   {
     id: 'u-2',
     fullName: 'حمید دادگر',
-    email: 'legal@razavi.local',
+    email: 'legal@example.local',
     phone: '09120000002',
     role: ROLE.LEGAL,
     status: USER_STATUS.ACTIVE,
@@ -37,7 +37,7 @@ export const mockUsers: ManagedUser[] = [
   {
     id: 'a-3',
     fullName: 'نگار حسینی',
-    email: 'negar@razavi.local',
+    email: 'negar@example.local',
     phone: '09120000003',
     role: ROLE.SENIOR,
     status: USER_STATUS.ACTIVE,
@@ -47,7 +47,7 @@ export const mockUsers: ManagedUser[] = [
   {
     id: 'a-1',
     fullName: 'سارا کریمی',
-    email: 'sara@razavi.local',
+    email: 'sara@example.local',
     phone: '09120000004',
     role: ROLE.AGENT,
     status: USER_STATUS.ACTIVE,
@@ -59,7 +59,7 @@ export const mockUsers: ManagedUser[] = [
   {
     id: 'a-2',
     fullName: 'مهدی عباسی',
-    email: 'mehdi@razavi.local',
+    email: 'mehdi@example.local',
     phone: '09120000005',
     role: ROLE.AGENT,
     status: USER_STATUS.INACTIVE,
@@ -70,7 +70,7 @@ export const mockUsers: ManagedUser[] = [
   {
     id: 'a-4',
     fullName: 'علی موسوی',
-    email: 'mousavi@razavi.local',
+    email: 'mousavi@example.local',
     phone: '09120000006',
     role: ROLE.AGENT,
     status: USER_STATUS.ACTIVE,

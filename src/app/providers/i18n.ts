@@ -95,7 +95,7 @@ void i18n
     detection: {
       order: ['localStorage', 'htmlTag', 'navigator'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'razavi_crm_lang',
+      lookupLocalStorage: 'crm_lang',
     },
     interpolation: { escapeValue: false },
   })

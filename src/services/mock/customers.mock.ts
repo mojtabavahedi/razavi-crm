@@ -449,7 +449,7 @@ export const mockSmsMessages: SmsMessage[] = [
     id: 's-1',
     customerId: 'c-2001',
     direction: SMS_DIRECTION.OUTBOUND,
-    body: 'سلام آقای رضایی، فایل آپارتمان احمدآباد برای شما ارسال شد. املاک رضوی',
+    body: 'سلام آقای رضایی، فایل آپارتمان احمدآباد برای شما ارسال شد. سامانه املاک',
     createdAt: '2026-05-21T09:20:00Z',
   },
   {

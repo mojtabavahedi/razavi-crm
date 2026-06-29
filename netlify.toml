@@ -1,4 +1,4 @@
-# Netlify deployment for the Razavi CRM demo.
+# Netlify deployment for the CRM demo.
 #
 # The repository stays PRIVATE on GitHub, but the build Netlify publishes is a
 # fully working, self-contained demo that anyone can use from the public URL —

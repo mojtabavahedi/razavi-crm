@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'razavi_crm_token'
+const TOKEN_KEY = 'crm_token'
 
 /** Token persistence + a logout signal the Axios layer can fire without
  *  importing React. AuthProvider listens for `AUTH_LOGOUT_EVENT`. */

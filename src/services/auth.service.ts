@@ -85,7 +85,7 @@ export const authService = {
   async me(): Promise<User> {
     if (USE_MOCK) {
       const { role, id } = identityFromToken(getToken())
-      return buildMockUser(role, id, `${role}@razavi.local`)
+      return buildMockUser(role, id, `${role}@example.local`)
     }
     const { data } = await client.get<User>('/auth/me')
     return data
